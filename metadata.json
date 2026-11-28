@@ -1,0 +1,8 @@
+{
+  "name": "Remix Backyard Grill",
+  "description": "Backyard Grill in Lucban, Quezon — full menu, craving recommendations, and live guest ratings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
