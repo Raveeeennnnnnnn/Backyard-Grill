@@ -1,0 +1,32 @@
+{
+  "id": "/staff-portal/login",
+  "name": "Backyard Grill Staff Portal",
+  "short_name": "BG Staff",
+  "description": "Operations, POS sales, inventory, pickup orders, reservations, attendance, and reporting for Backyard Grill staff.",
+  "start_url": "/staff-portal/login",
+  "scope": "/staff-portal/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#17120e",
+  "background_color": "#0b0908",
+  "icons": [
+    {
+      "src": "/staff-portal/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/staff-portal/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/staff-portal/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

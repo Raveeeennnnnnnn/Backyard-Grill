@@ -13,16 +13,25 @@ export interface ToastMessage {
 interface ToastContainerProps {
   toasts: ToastMessage[];
   onDismiss: (id: string) => void;
+  hasFloatingTray?: boolean;
 }
 
-export function ToastContainer({toasts, onDismiss}: ToastContainerProps) {
+export function ToastContainer({
+  toasts,
+  onDismiss,
+  hasFloatingTray = false,
+}: ToastContainerProps) {
   if (toasts.length === 0) return null;
+
+  const bottomOffsetClass = hasFloatingTray
+    ? 'bottom-[max(5rem,calc(env(safe-area-inset-bottom)+4.25rem))] sm:bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))]'
+    : 'bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]';
 
   return (
     <div
       aria-live="polite"
       aria-label="Notifications"
-      className="pointer-events-none fixed right-4 bottom-4 left-4 z-[70] flex flex-col gap-2.5 sm:left-auto sm:w-full sm:max-w-sm"
+      className={`pointer-events-none fixed right-4 left-4 z-[70] flex flex-col gap-2.5 sm:right-6 sm:left-auto sm:w-full sm:max-w-sm ${bottomOffsetClass}`}
     >
       {toasts.map((toast) => {
         const icon =
@@ -47,7 +56,7 @@ export function ToastContainer({toasts, onDismiss}: ToastContainerProps) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-stone-200 bg-white/95 p-3.5 text-stone-900 shadow-lg backdrop-blur-md transition-all dark:border-[#cfa24a]/35 dark:bg-[#15110e]/95 dark:text-[#efe7d8] dark:shadow-[0_14px_40px_rgba(0,0,0,0.65)]"
+            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-stone-200 bg-white/[0.98] p-3.5 text-stone-900 shadow-lg transition-[opacity,transform] dark:border-[#cfa24a]/35 dark:bg-[#15110e]/[0.98] dark:text-[#efe7d8] dark:shadow-[0_14px_40px_rgba(0,0,0,0.65)]"
           >
             {icon}
             <div className="min-w-0 flex-1">

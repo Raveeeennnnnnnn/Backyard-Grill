@@ -1,5 +1,34 @@
 {
-  "salt": "990cc8d713987e8b16caa81fffbd1bf6",
-  "hash": "543178b959c149e11df00534400eaf5844c808ce6d98a50064e4140092dfe04d4d2e06186e12235a38b08cf6f76709f856cd763c3a1fc96d39d57564cf6de1fb",
-  "createdAt": "2026-11-25T02:54:25.348Z"
+  "accounts": [
+    {
+      "id": "admin-default",
+      "name": "Admin",
+      "username": "admin",
+      "role": "admin",
+      "status": "approved",
+      "salt": "990cc8d713987e8b16caa81fffbd1bf6",
+      "hash": "543178b959c149e11df00534400eaf5844c808ce6d98a50064e4140092dfe04d4d2e06186e12235a38b08cf6f76709f856cd763c3a1fc96d39d57564cf6de1fb",
+      "createdAt": "2026-11-25T02:54:25.348Z"
+    },
+    {
+      "id": "bca7806e-ed52-4d99-b0e6-ea4e3752c60c",
+      "name": "Test Manager",
+      "username": "test.mgr1",
+      "role": "manager",
+      "status": "approved",
+      "salt": "80089006cd89a3e6fab9401e820c5996",
+      "hash": "ca9fa5ff27fc88d5ad462699351ead1f2dd0dbd17605cc43c1751891d1551483579ae3a044202071804ac752153298820f176a48705cc4be0072cc8e5383b4dd",
+      "createdAt": "2026-12-01T09:56:44.593Z"
+    },
+    {
+      "id": "36ccfb54-8df4-4ea3-b652-cc312b41aaf9",
+      "name": "Test Staff",
+      "username": "test.staff1",
+      "role": "staff",
+      "status": "approved",
+      "salt": "e5858cbd1c96666be22b4420d46807ca",
+      "hash": "0d614747552c079928f325f6d67e2c84c18405961e10e60d978a876b52ca5bfda739df31fef76513400630cc6d96a06d0f26a75b2855bec280de8ef03477106c",
+      "createdAt": "2026-12-01T09:56:44.757Z"
+    }
+  ]
 }

@@ -42,7 +42,7 @@ export async function fetchReviews(signal?: AbortSignal): Promise<GuestReview[]>
 export interface SubmitReviewInput {
   rating: number;
   name: string;
-  dish: string;
+  dish?: string;
   comment: string;
   website?: string;
 }

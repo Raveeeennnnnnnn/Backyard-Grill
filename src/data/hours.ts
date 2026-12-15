@@ -1,9 +1,27 @@
 const TIMEZONE = 'Asia/Manila';
 
-// Daily: 10:00 AM (600) to 12:00 AM midnight (1440)
-const WEEKLY_HOURS = Array.from({length: 7}, () => ({open: 600, close: 1440}));
+// Mon–Thu: 10:00 AM (600) to 10:00 PM (1320); Fri–Sun: 10:00 AM (600) to 12:00 MN (1440)
+const WEEKLY_HOURS: readonly {open: number; close: number}[] = [
+  {open: 600, close: 1440}, // Sunday
+  {open: 600, close: 1320}, // Monday
+  {open: 600, close: 1320}, // Tuesday
+  {open: 600, close: 1320}, // Wednesday
+  {open: 600, close: 1320}, // Thursday
+  {open: 600, close: 1440}, // Friday
+  {open: 600, close: 1440}, // Saturday
+];
 
-export const HOURS_SUMMARY = 'Daily · 10:00 AM – 12:00 AM';
+export const HOURS_SUMMARY = 'Mon–Thu 10 AM–10 PM · Fri–Sun 10 AM–12 MN';
+
+export function getStoreHoursForDate(isoDate: string): {open: number; close: number} {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    const dt = new Date(`${isoDate}T12:00:00Z`);
+    if (!Number.isNaN(dt.getTime())) {
+      return WEEKLY_HOURS[dt.getUTCDay()] ?? WEEKLY_HOURS[1];
+    }
+  }
+  return WEEKLY_HOURS[1];
+}
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WEEKDAY_INDEX: Record<string, number> = {
@@ -18,6 +36,7 @@ const WEEKDAY_INDEX: Record<string, number> = {
 
 function formatMinutes(minutes: number): string {
   const normalized = ((minutes % 1440) + 1440) % 1440;
+  if (normalized === 0) return '12:00 MN';
   const hour = Math.floor(normalized / 60);
   const minute = normalized % 60;
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;

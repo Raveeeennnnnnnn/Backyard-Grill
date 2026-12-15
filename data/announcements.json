@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ann-3d62fd0b-2d50-4e35-b7b9-f05258a51f73",
+    "title": "Prep Check",
+    "body": "Prep grill stations by 9:30 AM.",
+    "priority": "important",
+    "pinned": true,
+    "authorName": "Test Manager",
+    "authorRole": "manager",
+    "createdAt": "2026-12-01T09:56:45.095Z"
+  },
+  {
+    "id": "ann-seed-1",
+    "title": "Evening Grill Prep & Patio Checklist",
+    "body": "Please verify charcoal stock and beef patty count before the 5:30 PM dinner rush. Update Inventory counts after service.",
+    "priority": "important",
+    "pinned": true,
+    "authorName": "Management",
+    "authorRole": "admin",
+    "createdAt": "2026-12-01T09:56:45.092Z"
+  }
+]

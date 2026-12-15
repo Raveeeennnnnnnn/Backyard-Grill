@@ -1,0 +1,15 @@
+[
+  {
+    "id": "sale-cb3077d8-91d8-4876-96d6-ec81610777a5",
+    "receiptNo": "BG-S1001",
+    "channel": "dine-in",
+    "customerLabel": "Table 2",
+    "itemsSummary": "Pork Belly x2",
+    "amount": 540,
+    "paymentMethod": "Cash",
+    "status": "paid",
+    "saleDate": "2026-12-01",
+    "recordedBy": "Test Staff",
+    "createdAt": "2026-12-01T09:56:45.181Z"
+  }
+]

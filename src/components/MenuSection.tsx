@@ -1,62 +1,92 @@
 import {memo, useEffect, useMemo, useRef, useState} from 'react';
-import {RotateCcw, Search, X} from 'lucide-react';
+import {Plus, RotateCcw, Search, X} from 'lucide-react';
 import {Button, IconButton, getSelectionButtonClass} from './ui/Button';
-import {
-  APPETIZER_ITEMS,
-  BREAKFAST_ITEMS,
-  COFFEE_ITEMS,
-  COLD_DRINK_ITEMS,
-  DESSERT_ITEMS,
-  ENTREE_ITEMS,
-  FILIPINO_BBQ_ITEMS,
-  FILIPINO_ENTREE_ITEMS,
-  FRAPPE_FLAVORS,
-  FROM_THE_GRILL_ITEMS,
-  GOOD_TO_SHARE_ITEMS,
-  JUICE_ITEMS,
-  KEBAB_ITEMS,
-  MENU_CATEGORIES,
-  PESTO_PASTA_ITEMS,
-  SAUCE_ITEMS,
-  SIDE_DISH_ITEMS,
-  SMOOTHIE_ITEMS,
-  TEA_ITEMS,
-  TOMATO_PASTA_ITEMS,
-  getAppetizerImage,
-  getBreakfastImage,
-  getCoffeeImage,
-  getColdDrinkImage,
-  getDessertImage,
-  getEntreeImage,
-  getFilipinoBbqImage,
-  getFilipinoEntreeImage,
-  getFrappeImage,
-  getFromTheGrillImage,
-  getGoodToShareImage,
-  getJuiceImage,
-  getKebabImage,
-  getPestoPastaImage,
-  getSauceImage,
-  getSideDishImage,
-  getSmoothieImage,
-  getTeaImage,
-  getTomatoPastaImage,
-} from '../data/menu';
+import {DishPosterImage, isFourFiveDishCategory} from './ui/DishPosterImage';
+import {MENU_CATEGORIES, type MenuCategory, type MenuItem} from '../data/menu';
+
+interface CategoryStripStyle {
+  aspectClass: 'aspect-[3/4]' | 'aspect-[4/5]';
+  altSuffix: string;
+}
+
+const DEFAULT_STRIP_STYLE: CategoryStripStyle = {
+  aspectClass: 'aspect-[3/4]',
+  altSuffix: ' — Backyard Grill',
+};
+
+const CATEGORY_STRIP_STYLE: Record<string, CategoryStripStyle> = {
+  'Side Dish Add-ons': {
+    aspectClass: 'aspect-[4/5]',
+    altSuffix: ' — Backyard Grill Side Dish',
+  },
+  'Sauce Add-ons': {
+    aspectClass: 'aspect-[4/5]',
+    altSuffix: ' — Backyard Grill Sauce',
+  },
+  Dessert: {
+    aspectClass: 'aspect-[3/4]',
+    altSuffix: ' — Backyard Grill Dessert',
+  },
+  'Classic Coffee': {
+    aspectClass: 'aspect-[4/5]',
+    altSuffix: ' — Backyard Grill Classic Coffee',
+  },
+  'Flavored Coffee': {
+    aspectClass: 'aspect-[4/5]',
+    altSuffix: ' — Backyard Grill Flavored Coffee',
+  },
+  'Signature Coffee': {
+    aspectClass: 'aspect-[4/5]',
+    altSuffix: ' — Backyard Grill Signature Coffee',
+  },
+  Juices: {
+    aspectClass: 'aspect-[3/4]',
+    altSuffix: ' — Backyard Grill Juices',
+  },
+  'Cold Drinks': {
+    aspectClass: 'aspect-[3/4]',
+    altSuffix: ' — Backyard Grill Cold Drinks',
+  },
+  Smoothies: {
+    aspectClass: 'aspect-[3/4]',
+    altSuffix: ' Smoothie',
+  },
+  Frappe: {
+    aspectClass: 'aspect-[3/4]',
+    altSuffix: ' Frappe',
+  },
+  'Good to Share': {
+    aspectClass: 'aspect-[3/4]',
+    altSuffix: ' — Backyard Grill Good to Share',
+  },
+  Tea: {
+    aspectClass: 'aspect-[4/5]',
+    altSuffix: ' — Backyard Grill Tea',
+  },
+};
 
 interface MenuSectionProps {
+  categories?: MenuCategory[];
   activeCategory: string;
   onChangeCategory: (category: string) => void;
   highlightedDishId: string | null;
+  jumpNonce?: number;
+  trayCountByDishId?: Record<string, number>;
+  onAddDish?: (dish: MenuItem) => void;
+  onInspectDish?: (dish: MenuItem, siblings: MenuItem[]) => void;
 }
 
 export const MenuSection = memo(function MenuSection({
+  categories = MENU_CATEGORIES,
   activeCategory,
   onChangeCategory,
   highlightedDishId,
+  jumpNonce = 0,
+  trayCountByDishId = {},
+  onAddDish,
+  onInspectDish,
 }: MenuSectionProps) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [brokenStripImages, setBrokenStripImages] = useState<Record<string, boolean>>({});
-  const [brokenItemImages, setBrokenItemImages] = useState<Record<string, boolean>>({});
   const [selectedDishId, setSelectedDishId] = useState<string | null>(null);
 
   const tabListRef = useRef<HTMLDivElement | null>(null);
@@ -76,13 +106,14 @@ export const MenuSection = memo(function MenuSection({
     if (highlightedDishId) {
       setSearchTerm('');
     }
-  }, [highlightedDishId]);
+  }, [highlightedDishId, jumpNonce]);
 
   const isFilteredView = Boolean(searchTerm.trim());
 
   const visibleCategories = useMemo(() => {
     const needle = searchTerm.trim().toLowerCase();
-    return MENU_CATEGORIES.filter((cat) => !activeCategory || cat.name === activeCategory)
+    return categories
+      .filter((cat) => !activeCategory || cat.name === activeCategory)
       .map((cat) => ({
         ...cat,
         items: needle
@@ -94,17 +125,23 @@ export const MenuSection = memo(function MenuSection({
           : cat.items,
       }))
       .filter((cat) => cat.items.length > 0);
-  }, [activeCategory, searchTerm]);
+  }, [categories, activeCategory, searchTerm]);
 
-  const totalVisibleDishes = useMemo(
-    () => visibleCategories.reduce((sum, cat) => sum + cat.items.length, 0),
+  const allVisibleDishes = useMemo(
+    () => visibleCategories.flatMap((cat) => cat.items),
     [visibleCategories],
   );
+
+  const totalVisibleDishes = allVisibleDishes.length;
 
   const handleSelectCategory = (category: string) => {
     setSearchTerm('');
     onChangeCategory(category);
-    resultsRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      });
+    });
   };
 
   const resetSearch = () => {
@@ -118,12 +155,12 @@ export const MenuSection = memo(function MenuSection({
       className="mx-auto max-w-[1144px] scroll-mt-20 px-5 pt-20 pb-8 sm:px-6"
     >
       <div className="mb-8">
-        <div className="flex items-center gap-3 text-xs font-normal tracking-[0.28em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
+        <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.26em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
           <span className="inline-block h-px w-7 bg-[#8a5d10] dark:bg-[#cfa24a]" aria-hidden="true" />
           <span>02. From Our Menu</span>
         </div>
 
-        <h2 className="mt-3 inline-block bg-gradient-to-r from-[#2b1d0e] via-[#7c530e] to-[#9a6b16] bg-clip-text font-serif-editorial text-[clamp(2.5rem,6vw,3.75rem)] leading-[1.06] font-bold text-transparent dark:from-[#f8edd2] dark:via-[#e8c77c] dark:to-[#cfa24a]">
+        <h2 className="mt-3 inline-block pr-1 pb-1 bg-gradient-to-r from-[#2b1d0e] via-[#7c530e] to-[#9a6b16] bg-clip-text font-serif-editorial text-[clamp(2.35rem,5vw,3.5rem)] leading-[1.08] font-bold text-transparent dark:from-[#f8edd2] dark:via-[#e8c77c] dark:to-[#cfa24a]">
           The menu
         </h2>
 
@@ -147,8 +184,8 @@ export const MenuSection = memo(function MenuSection({
             setSearchTerm(e.target.value);
             if (activeCategory) onChangeCategory('');
           }}
-          placeholder="Search the menu"
-          className="min-h-[48px] w-full rounded-xl border border-stone-300 bg-white py-3 pr-12 pl-11 text-base text-stone-900 placeholder:font-serif-editorial placeholder:text-lg placeholder:text-stone-400 placeholder:italic focus:border-[#9a6b16] focus:ring-2 focus:ring-[#9a6b16]/20 focus:outline-none dark:border-white/15 dark:bg-[#15110e] dark:text-[#efe7d8] dark:placeholder:text-[#8d826f] dark:focus:border-[#cfa24a] dark:focus:ring-[#cfa24a]/20"
+          placeholder="Search dishes, flavors, or categories…"
+          className="min-h-[48px] w-full rounded-xl border border-stone-300 bg-white py-3 pr-12 pl-11 text-[15px] text-stone-900 placeholder:text-stone-400 focus:border-[#9a6b16] focus:ring-2 focus:ring-[#9a6b16]/20 focus:outline-none dark:border-white/15 dark:bg-[#15110e] dark:text-[#efe7d8] dark:placeholder:text-[#8d826f] dark:focus:border-[#cfa24a] dark:focus:ring-[#cfa24a]/20"
         />
         {searchTerm && (
           <IconButton
@@ -180,7 +217,7 @@ export const MenuSection = memo(function MenuSection({
           Full menu
         </button>
 
-        {MENU_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isActive = activeCategory === cat.name;
           return (
             <button
@@ -236,897 +273,213 @@ export const MenuSection = memo(function MenuSection({
           <div className="space-y-14">
             {visibleCategories.map((cat) => (
               <div key={cat.slug} id={`cat-${cat.slug}`} className="menu-category-block scroll-mt-40">
-                <div className="border-b border-[#9a6b16]/45 pb-3 dark:border-[#cfa24a]/60">
-                  <h3 className="inline-block bg-gradient-to-r from-[#2b1d0e] via-[#7c530e] to-[#9a6b16] bg-clip-text font-serif-editorial text-4xl leading-tight font-bold tracking-[0.03em] text-transparent sm:text-[2.6rem] dark:from-[#f8edd2] dark:via-[#e8c77c] dark:to-[#cfa24a]">
+                <div className="flex items-baseline justify-between gap-4 border-b border-[#9a6b16]/35 pb-3 dark:border-[#cfa24a]/45">
+                  <h3 className="inline-block pr-1 pb-0.5 bg-gradient-to-r from-[#2b1d0e] via-[#7c530e] to-[#9a6b16] bg-clip-text font-serif-editorial text-3xl leading-tight font-bold tracking-tight text-transparent sm:text-[2.25rem] dark:from-[#f8edd2] dark:via-[#e8c77c] dark:to-[#cfa24a]">
                     {cat.name}
                   </h3>
+                  <span className="shrink-0 text-xs font-medium text-stone-500 tabular-nums dark:text-[#a1968a]">
+                    {cat.items.length} {cat.items.length === 1 ? 'item' : 'items'}
+                  </span>
                 </div>
 
                 {cat.note && (
-                  <p className="mt-2 font-serif-editorial text-xl text-stone-600 italic dark:text-[#a1968a]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-stone-600 sm:text-[15px] dark:text-[#b5aa9c]">
                     {cat.note}
                   </p>
                 )}
 
-                {cat.name === 'Side Dish Add-ons' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {SIDE_DISH_ITEMS.map((sideName) => {
-                      const imgSrc = getSideDishImage(sideName);
-                      const key = `side-${sideName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={sideName}
-                          className="aspect-[4/5] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {sideName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Side Dish Add-on
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${sideName} — Backyard Grill Side Dish`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-cover"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Sauce Add-ons' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {SAUCE_ITEMS.map((sauceName) => {
-                      const imgSrc = getSauceImage(sauceName);
-                      const key = `sauce-${sauceName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={sauceName}
-                          className="aspect-[4/5] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {sauceName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Sauce Add-on
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${sauceName} — Backyard Grill Sauce`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-cover"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Dessert' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {DESSERT_ITEMS.map((dessertName) => {
-                      const imgSrc = getDessertImage(dessertName);
-                      const key = `dessert-${dessertName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={dessertName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {dessertName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Dessert
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${dessertName} — Backyard Grill Dessert`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Coffee' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {COFFEE_ITEMS.map((coffeeName) => {
-                      const imgSrc = getCoffeeImage(coffeeName);
-                      const key = `coffee-${coffeeName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={coffeeName}
-                          className="aspect-[4/5] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {coffeeName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Coffee
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${coffeeName} — Backyard Grill Coffee`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-cover"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Juices' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {JUICE_ITEMS.map((juiceName) => {
-                      const imgSrc = getJuiceImage(juiceName);
-                      const key = `juice-${juiceName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={juiceName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {juiceName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Fresh Juice
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${juiceName} — Backyard Grill Juices`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Cold Drinks' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {COLD_DRINK_ITEMS.map((drinkName) => {
-                      const imgSrc = getColdDrinkImage(drinkName);
-                      const key = `cold-${drinkName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={drinkName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {drinkName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Cold Drink
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${drinkName} — Backyard Grill Cold Drinks`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Smoothies' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {SMOOTHIE_ITEMS.map((smoothieName) => {
-                      const imgSrc = getSmoothieImage(smoothieName);
-                      const key = `smoothie-${smoothieName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={smoothieName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {smoothieName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Smoothie
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${smoothieName} Smoothie`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Frappe' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {FRAPPE_FLAVORS.map((flavor) => {
-                      const imgSrc = getFrappeImage(flavor);
-                      const key = `frappe-${flavor}`;
-                      const isBroken = brokenStripImages[key];
-                      return (
-                        <figure
-                          key={flavor}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {flavor}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Frappe
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${flavor} Frappe`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Kebabs' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {KEBAB_ITEMS.map((kebabName) => {
-                      const imgSrc = getKebabImage(kebabName);
-                      const key = `kebab-${kebabName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={kebabName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {kebabName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Kebabs
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${kebabName} — Backyard Grill`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Filipino-Style BBQ' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {FILIPINO_BBQ_ITEMS.map((bbqName) => {
-                      const imgSrc = getFilipinoBbqImage(bbqName);
-                      const key = `filbbq-${bbqName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={bbqName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {bbqName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Filipino-Style BBQ
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${bbqName} — Backyard Grill Filipino-Style BBQ`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Appetizers' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {APPETIZER_ITEMS.filter((itemName) => Boolean(getAppetizerImage(itemName))).map(
-                      (itemName) => {
-                        const imgSrc = getAppetizerImage(itemName);
-                        const key = `app-${itemName}`;
-                        const isBroken = brokenStripImages[key] || !imgSrc;
+                {(() => {
+                  const strip = CATEGORY_STRIP_STYLE[cat.name] ?? DEFAULT_STRIP_STYLE;
+                  if (isFilteredView || !cat.items.some((item) => item.image)) return null;
+                  const swipeTargets = activeCategory ? cat.items : allVisibleDishes;
+                  return (
+                    <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
+                      {cat.items
+                        .filter((dish) => Boolean(dish.image))
+                        .map((dish) => {
+                        const isSoldOut = dish.availabilityStatus === 'unavailable';
+                        const isLowStock = dish.availabilityStatus === 'low_stock';
                         return (
-                          <figure
-                            key={itemName}
-                            className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                          <button
+                            key={dish.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedDishId(dish.id);
+                              onInspectDish?.(dish, swipeTargets);
+                            }}
+                            aria-label={`View details for ${dish.name}, ${dish.priceDisplay}`}
+                            className={`relative block ${strip.aspectClass} w-[72%] max-w-[340px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#9a6b16]/55 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:hover:border-[#cfa24a]/65 dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]`}
                           >
-                            {isBroken ? (
-                              <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                                <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                  {itemName}
-                                </span>
-                                <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                  Appetizers
-                                </span>
-                              </div>
-                            ) : (
-                              <img
-                                src={imgSrc}
-                                alt={`${itemName} — Backyard Grill`}
-                                loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                                onError={() =>
-                                  setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                                }
-                                className="block h-full w-full object-contain"
-                              />
+                            <DishPosterImage
+                              src={dish.image}
+                              alt={`${dish.name}${strip.altSuffix}`}
+                              name={dish.name}
+                              category={cat.name}
+                              price={dish.priceDisplay}
+                              variant="card"
+                              className={`absolute inset-0 ${isSoldOut ? 'opacity-60 grayscale-[35%]' : ''}`}
+                            />
+                            {(isSoldOut || isLowStock || dish.isFeatured) && (
+                              <span
+                                className={`pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase shadow-sm ${
+                                  isSoldOut
+                                    ? 'bg-rose-700/95 text-white'
+                                    : isLowStock
+                                      ? 'bg-amber-500/95 text-stone-950'
+                                      : 'bg-[#17120e]/85 text-[#f7de98]'
+                                }`}
+                              >
+                                {isSoldOut ? 'Sold Out' : isLowStock ? 'Low Stock' : 'Staff Pick'}
+                              </span>
                             )}
-                          </figure>
+                          </button>
                         );
-                      },
-                    )}
-                  </div>
-                )}
+                      })}
+                    </div>
+                  );
+                })()}
 
-                {cat.name === 'Tomato-Based Pasta' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {TOMATO_PASTA_ITEMS.filter((itemName) =>
-                      Boolean(getTomatoPastaImage(itemName)),
-                    ).map((itemName) => {
-                      const imgSrc = getTomatoPastaImage(itemName);
-                      const key = `tomatopasta-${itemName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={itemName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {itemName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Tomato-Based Pasta
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${itemName} — Backyard Grill`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Pesto Cream Pasta' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {PESTO_PASTA_ITEMS.filter((itemName) =>
-                      Boolean(getPestoPastaImage(itemName)),
-                    ).map((itemName) => {
-                      const imgSrc = getPestoPastaImage(itemName);
-                      const key = `pestopasta-${itemName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={itemName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {itemName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Pesto Cream Pasta
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${itemName} — Backyard Grill`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Entree' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {ENTREE_ITEMS.filter((itemName) => Boolean(getEntreeImage(itemName))).map(
-                      (itemName) => {
-                        const imgSrc = getEntreeImage(itemName);
-                        const key = `entree-${itemName}`;
-                        const isBroken = brokenStripImages[key] || !imgSrc;
-                        return (
-                          <figure
-                            key={itemName}
-                            className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                          >
-                            {isBroken ? (
-                              <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                                <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                  {itemName}
-                                </span>
-                                <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                  Entree
-                                </span>
-                              </div>
-                            ) : (
-                              <img
-                                src={imgSrc}
-                                alt={`${itemName} — Backyard Grill`}
-                                loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                                onError={() =>
-                                  setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                                }
-                                className="block h-full w-full object-contain"
-                              />
-                            )}
-                          </figure>
-                        );
-                      },
-                    )}
-                  </div>
-                )}
-
-                {cat.name === 'All Day Breakfast' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {BREAKFAST_ITEMS.filter((itemName) => Boolean(getBreakfastImage(itemName))).map(
-                      (itemName) => {
-                        const imgSrc = getBreakfastImage(itemName);
-                        const key = `bkfst-${itemName}`;
-                        const isBroken = brokenStripImages[key] || !imgSrc;
-                        return (
-                          <figure
-                            key={itemName}
-                            className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                          >
-                            {isBroken ? (
-                              <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                                <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                  {itemName}
-                                </span>
-                                <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                  All Day Breakfast
-                                </span>
-                              </div>
-                            ) : (
-                              <img
-                                src={imgSrc}
-                                alt={`${itemName} — Backyard Grill`}
-                                loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                                onError={() =>
-                                  setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                                }
-                                className="block h-full w-full object-contain"
-                              />
-                            )}
-                          </figure>
-                        );
-                      },
-                    )}
-                  </div>
-                )}
-
-                {cat.name === 'Filipino Entree' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {FILIPINO_ENTREE_ITEMS.filter((itemName) =>
-                      Boolean(getFilipinoEntreeImage(itemName)),
-                    ).map((itemName) => {
-                      const imgSrc = getFilipinoEntreeImage(itemName);
-                      const key = `filentree-${itemName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={itemName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {itemName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Filipino Entree
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${itemName} — Backyard Grill`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'From the Grill' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {FROM_THE_GRILL_ITEMS.map((grillName) => {
-                      const imgSrc = getFromTheGrillImage(grillName);
-                      const key = `grill-${grillName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={grillName}
-                          className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {grillName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                From the Grill
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${grillName} — Backyard Grill`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-contain"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {cat.name === 'Good to Share' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {GOOD_TO_SHARE_ITEMS.filter((shareName) => Boolean(getGoodToShareImage(shareName))).map(
-                      (shareName) => {
-                        const imgSrc = getGoodToShareImage(shareName);
-                        const key = `share-${shareName}`;
-                        const isBroken = brokenStripImages[key] || !imgSrc;
-                        return (
-                          <figure
-                            key={shareName}
-                            className="aspect-[3/4] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                          >
-                            {isBroken ? (
-                              <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                                <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                  {shareName}
-                                </span>
-                                <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                  Good to Share
-                                </span>
-                              </div>
-                            ) : (
-                              <img
-                                src={imgSrc}
-                                alt={`${shareName} — Backyard Grill Good to Share`}
-                                loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                                onError={() =>
-                                  setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                                }
-                                className="block h-full w-full object-contain"
-                              />
-                            )}
-                          </figure>
-                        );
-                      },
-                    )}
-                  </div>
-                )}
-
-                {cat.name === 'Tea' && !isFilteredView && (
-                  <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
-                    {TEA_ITEMS.map((teaName) => {
-                      const imgSrc = getTeaImage(teaName);
-                      const key = `tea-${teaName}`;
-                      const isBroken = brokenStripImages[key] || !imgSrc;
-                      return (
-                        <figure
-                          key={teaName}
-                          className="aspect-[4/5] w-[72%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
-                        >
-                          {isBroken ? (
-                            <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-3 text-center dark:bg-[#1c1612]">
-                              <span className="font-serif-editorial text-2xl font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                {teaName}
-                              </span>
-                              <span className="mt-1 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                Hot Tea
-                              </span>
-                            </div>
-                          ) : (
-                            <img
-                              src={imgSrc}
-                              alt={`${teaName} — Backyard Grill Tea`}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenStripImages((prev) => ({...prev, [key]: true}))
-                              }
-                              className="block h-full w-full object-cover"
-                            />
-                          )}
-                        </figure>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className="mt-2 grid grid-cols-1 gap-x-12 md:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-x-10 md:grid-cols-2">
                   {cat.items.map((item) => {
                     const isSelected = selectedDishId === item.id;
                     const isHighlighted = highlightedDishId === item.id || isSelected;
-                    const isImageBroken = brokenItemImages[item.id];
-                    const toggleDish = () =>
-                      setSelectedDishId((prev) => (prev === item.id ? null : item.id));
+                    const isSoldOut = item.availabilityStatus === 'unavailable';
+                    const isLowStock = item.availabilityStatus === 'low_stock';
+                    const openDishPopup = () => {
+                      setSelectedDishId(item.id);
+                      const swipeTargets =
+                        activeCategory && !isFilteredView ? cat.items : allVisibleDishes;
+                      onInspectDish?.(item, swipeTargets);
+                    };
 
                     return (
                       <div
                         key={item.id}
                         id={`dish-${item.id}`}
-                        onClick={toggleDish}
+                        onClick={openDishPopup}
                         role="button"
                         tabIndex={0}
-                        aria-pressed={isSelected}
+                        aria-label={`View details for ${item.name}`}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            toggleDish();
+                            openDishPopup();
                           }
                         }}
-                        className={`group flex scroll-mt-40 cursor-pointer items-start gap-3 rounded-lg border px-2.5 py-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#cfa24a] sm:gap-4 sm:px-3 ${
+                        className={`group flex h-full scroll-mt-40 cursor-pointer items-stretch gap-3.5 rounded-xl border px-3 py-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#cfa24a] sm:gap-4 sm:px-3.5 ${
                           isHighlighted
                             ? 'border-[#9a6b16]/60 bg-[#9a6b16]/10 shadow-[inset_3px_0_0_#9a6b16] dark:border-[#cfa24a]/60 dark:bg-[#cfa24a]/15 dark:shadow-[inset_3px_0_0_#cfa24a]'
                             : 'border-transparent border-b-stone-200 hover:bg-stone-100/70 dark:border-b-white/[0.08] dark:hover:bg-white/[0.02]'
-                        }`}
+                        } ${isSoldOut ? 'opacity-80' : ''}`}
                       >
                         {item.image && (
                           <div
-                            className={`${
-                              item.category === 'Frappe' ||
-                              item.category === 'Smoothies' ||
-                              item.category === 'Juices' ||
-                              item.category === 'Cold Drinks' ||
-                              item.category === 'Dessert' ||
-                              item.category === 'Good to Share' ||
-                              item.category === 'From the Grill' ||
-                              item.category === 'Kebabs' ||
-                              item.category === 'Filipino-Style BBQ' ||
-                              item.category === 'Appetizers' ||
-                              item.category === 'Tomato-Based Pasta' ||
-                              item.category === 'Pesto Cream Pasta' ||
-                              item.category === 'Entree' ||
-                              item.category === 'All Day Breakfast' ||
-                              item.category === 'Filipino Entree'
-                                ? 'aspect-[3/4]'
-                                : 'aspect-[4/5]'
-                            } w-[84px] shrink-0 overflow-hidden rounded-[10px] border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[96px] dark:border-[#cfa24a]/30 dark:bg-[#0b0908]`}
+                            className={`relative ${
+                              isFourFiveDishCategory(item.category) ? 'aspect-[4/5]' : 'aspect-[3/4]'
+                            } w-[84px] shrink-0 self-start overflow-hidden rounded-[10px] border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[94px] dark:border-[#cfa24a]/30 dark:bg-[#0b0908]`}
                           >
-                            {isImageBroken ? (
-                              <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e7] p-2 text-center dark:bg-[#1c1612]">
-                                <span className="font-serif-editorial text-xs font-bold text-[#7c530e] dark:text-[#e2bd72]">
-                                  {item.name}
-                                </span>
-                              </div>
-                            ) : (
-                              <img
-                                src={item.image}
-                                alt={
-                                  item.category === 'Frappe'
-                                    ? `${item.name} Frappe`
-                                    : item.category === 'Smoothies'
-                                      ? `${item.name} Smoothie`
-                                      : item.category === 'Tea' && !item.name.endsWith('Tea')
-                                        ? `${item.name} Tea`
-                                        : item.name
-                                }
-                                loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                                onError={() =>
-                                  setBrokenItemImages((prev) => ({...prev, [item.id]: true}))
-                                }
-                                className={`h-full w-full ${
-                                  item.category === 'Frappe' ||
-                                  item.category === 'Smoothies' ||
-                                  item.category === 'Juices' ||
-                                  item.category === 'Cold Drinks' ||
-                                  item.category === 'Dessert' ||
-                                  item.category === 'Good to Share' ||
-                                  item.category === 'From the Grill' ||
-                                  item.category === 'Kebabs' ||
-                                  item.category === 'Filipino-Style BBQ' ||
-                                  item.category === 'Appetizers' ||
-                                  item.category === 'Tomato-Based Pasta' ||
-                                  item.category === 'Pesto Cream Pasta' ||
-                                  item.category === 'Entree' ||
-                                  item.category === 'All Day Breakfast' ||
-                                  item.category === 'Filipino Entree'
-                                    ? 'object-contain'
-                                    : 'object-cover'
-                                }`}
-                              />
-                            )}
+                            <DishPosterImage
+                              src={item.image}
+                              alt={
+                                item.category === 'Frappe'
+                                  ? `${item.name} Frappe`
+                                  : item.category === 'Smoothies'
+                                    ? `${item.name} Smoothie`
+                                    : item.category === 'Tea' && !item.name.endsWith('Tea')
+                                      ? `${item.name} Tea`
+                                      : item.name
+                              }
+                              name={item.name}
+                              category={cat.name}
+                              variant="thumb"
+                              className={`absolute inset-0 ${isSoldOut ? 'opacity-55 grayscale-[40%]' : ''}`}
+                            />
                           </div>
                         )}
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                            <h4
-                              className={`max-w-full break-words font-serif-editorial text-[19px] leading-snug font-bold tracking-[0.015em] sm:text-[22px] ${
-                                isHighlighted
-                                  ? 'text-[#7c530e] dark:text-[#e2bd72]'
-                                  : 'text-stone-900 dark:text-[#f6ecd6]'
-                              }`}
-                            >
-                              {item.name}
-                              {item.tag && (
-                                <span className="ml-2 inline-block align-[1px] font-sans text-[10px] font-semibold tracking-[0.14em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
-                                  · {item.tag}
-                                </span>
-                              )}
-                            </h4>
+                        <div className="flex min-w-0 flex-1 flex-col justify-between">
+                          <div>
+                            <div className="flex items-baseline justify-between gap-2.5 sm:gap-3">
+                              <h4
+                                className={`min-w-0 flex-1 font-serif-editorial text-[18px] leading-snug font-bold tracking-tight sm:text-[21px] ${
+                                  isHighlighted
+                                    ? 'text-[#7c530e] dark:text-[#e2bd72]'
+                                    : 'text-stone-900 dark:text-[#f6ecd6]'
+                                }`}
+                              >
+                                {item.name}
+                                {item.tag && (
+                                  <span className="ml-2 inline-block align-[1px] whitespace-nowrap font-sans text-[10px] font-semibold tracking-[0.14em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
+                                    · {item.tag}
+                                  </span>
+                                )}
+                                {isSoldOut && (
+                                  <span className="ml-2 inline-block align-[1px] rounded bg-rose-500/15 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-[0.1em] text-rose-700 uppercase dark:text-rose-300">
+                                    Sold Out
+                                  </span>
+                                )}
+                                {!isSoldOut && isLowStock && (
+                                  <span className="ml-2 inline-block align-[1px] rounded bg-amber-500/15 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-[0.1em] text-amber-800 uppercase dark:text-amber-300">
+                                    Low Stock
+                                  </span>
+                                )}
+                                {!isSoldOut && item.isFeatured && (
+                                  <span className="ml-2 inline-block align-[1px] rounded bg-[#9a6b16]/12 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-[0.1em] text-[#8a5d10] uppercase dark:bg-[#cfa24a]/20 dark:text-[#e8c77c]">
+                                    Staff Pick
+                                  </span>
+                                )}
+                              </h4>
 
-                            <span className="shrink-0 font-serif-editorial text-[19px] font-bold tracking-[0.02em] text-[#8a5d10] tabular-nums sm:text-[22px] dark:text-[#cfa24a]">
-                              {item.priceDisplay}
-                            </span>
+                              <div className="shrink-0 text-right tabular-nums">
+                                <span className="block whitespace-nowrap font-serif-editorial text-[16.5px] font-bold text-[#8a5d10] sm:text-[20px] dark:text-[#cfa24a]">
+                                  {item.priceDisplay}
+                                </span>
+                                {item.basePriceDisplay && (
+                                  <span className="block text-[11px] font-normal text-stone-400 line-through dark:text-[#8d826f]">
+                                    {item.basePriceDisplay}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {item.description && (
+                              <p className="mt-1.5 font-serif-editorial text-[15.5px] leading-snug text-stone-600 italic sm:text-[16.5px] dark:text-[#c7baa3]">
+                                {item.description}
+                              </p>
+                            )}
+                            {item.staffNote && (
+                              <p className="mt-1 text-xs font-medium text-[#8a5d10] dark:text-[#e2bd72]">
+                                {item.staffNote}
+                              </p>
+                            )}
                           </div>
 
-                          {item.description && (
-                            <p className="mt-1.5 break-words font-serif-editorial text-[16px] leading-normal font-medium text-stone-600 italic sm:text-[17px] dark:text-[#d2c4aa]">
-                              {item.description}
-                            </p>
+                          {onAddDish && (
+                            <div className="mt-3 flex items-center justify-end">
+                              <Button
+                                variant={
+                                  isSoldOut
+                                    ? 'outline'
+                                    : trayCountByDishId[item.id]
+                                      ? 'primary'
+                                      : 'outline'
+                                }
+                                size="xs"
+                                disabled={isSoldOut}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (!isSoldOut) openDishPopup();
+                                }}
+                                leftIcon={!isSoldOut ? <Plus className="h-3 w-3" aria-hidden="true" /> : undefined}
+                                className="min-h-[30px] px-2.5 text-[11px]"
+                              >
+                                {isSoldOut
+                                  ? 'Sold out'
+                                  : trayCountByDishId[item.id]
+                                    ? `In tray (${trayCountByDishId[item.id]})`
+                                    : 'Add to tray'}
+                              </Button>
+                            </div>
                           )}
                         </div>
                       </div>

@@ -38,11 +38,11 @@ function hasCustomPosition(className?: string) {
 }
 
 const BASE_INTERACTIVE =
-  'btn-interactive group inline-flex shrink-0 cursor-pointer select-none items-center justify-center overflow-hidden font-semibold tracking-[0.01em] whitespace-nowrap transition-[transform,color,background-color,border-color,box-shadow,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] dark:focus-visible:outline-[#cfa24a] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none active:scale-[0.98]';
+  'btn-interactive group inline-flex shrink-0 cursor-pointer select-none items-center justify-center font-semibold tracking-[0.01em] whitespace-nowrap transition-[transform,color,background-color,border-color,box-shadow,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] dark:focus-visible:outline-[#cfa24a] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none active:scale-[0.98]';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'border border-[#7c530e]/25 bg-gradient-to-b from-[#ad7a1f] via-[#9a6b16] to-[#82580e] text-white shadow-[0_1px_2px_rgba(26,18,9,0.16),0_8px_20px_-6px_rgba(130,88,14,0.46),inset_0_1px_0_rgba(255,255,255,0.24)] hover:-translate-y-0.5 hover:from-[#b88424] hover:via-[#a47319] hover:to-[#8c6012] hover:shadow-[0_4px_10px_rgba(26,18,9,0.18),0_12px_28px_-6px_rgba(130,88,14,0.54),inset_0_1px_0_rgba(255,255,255,0.32)] dark:border-[#f8e4a8]/35 dark:bg-gradient-to-b dark:from-[#f6de9b] dark:via-[#e2b34f] dark:to-[#bf8a2c] dark:text-[#1a1209] dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_24px_-6px_rgba(207,162,74,0.34),inset_0_1px_0_rgba(255,255,255,0.55)] dark:hover:brightness-105 dark:hover:shadow-[0_4px_14px_rgba(0,0,0,0.5),0_14px_30px_-6px_rgba(207,162,74,0.45),inset_0_1px_0_rgba(255,255,255,0.65)]',
+    'border border-[#7c530e]/20 bg-gradient-to-b from-[#aa761b] via-[#986814] to-[#82570e] text-white shadow-[0_1px_2px_rgba(26,18,9,0.14),0_6px_16px_-6px_rgba(130,88,14,0.38),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-0.5 hover:from-[#b58022] hover:via-[#a17017] hover:to-[#8b5e11] hover:shadow-[0_4px_10px_rgba(26,18,9,0.16),0_10px_22px_-6px_rgba(130,88,14,0.45),inset_0_1px_0_rgba(255,255,255,0.26)] dark:border-[#ebd088]/30 dark:bg-gradient-to-b dark:from-[#e6c16c] dark:via-[#d3a447] dark:to-[#b7852d] dark:text-[#171109] dark:shadow-[0_1px_2px_rgba(0,0,0,0.42),0_6px_16px_-6px_rgba(207,162,74,0.22),inset_0_1px_0_rgba(255,255,255,0.3)] dark:hover:from-[#edd082] dark:hover:via-[#deb153] dark:hover:to-[#c18e33] dark:hover:shadow-[0_4px_12px_rgba(0,0,0,0.48),0_10px_22px_-6px_rgba(207,162,74,0.28),inset_0_1px_0_rgba(255,255,255,0.38)]',
   secondary:
     'border border-stone-300/90 bg-gradient-to-b from-white to-stone-50/90 text-stone-800 shadow-[0_1px_2px_rgba(28,25,23,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] hover:-translate-y-0.5 hover:border-[#9a6b16]/60 hover:bg-stone-50 hover:text-[#7c530e] hover:shadow-[0_4px_12px_-2px_rgba(28,25,23,0.1)] dark:border-white/15 dark:bg-gradient-to-b dark:from-[#211b15] dark:to-[#16110d] dark:text-[#efe7d8] dark:shadow-[0_1px_2px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-[#cfa24a]/60 dark:hover:from-[#282019] dark:hover:to-[#1b1510] dark:hover:text-[#f8edd2] dark:hover:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.6)]',
   outline:
@@ -50,7 +50,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost:
     'border border-transparent bg-transparent text-stone-600 hover:bg-stone-900/[0.06] hover:text-[#7c530e] dark:text-[#b5aa9c] dark:hover:bg-white/[0.07] dark:hover:text-[#f8edd2]',
   danger:
-    'border border-red-700/25 bg-gradient-to-b from-red-500 to-red-600 text-white shadow-[0_1px_2px_rgba(127,29,29,0.22),0_6px_16px_-6px_rgba(220,38,38,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 hover:from-red-600 hover:to-red-700 hover:shadow-[0_8px_20px_-6px_rgba(220,38,38,0.55)] dark:border-red-400/35 dark:from-red-500/95 dark:to-red-600/95 dark:text-white dark:hover:from-red-500 dark:hover:to-red-600',
+    'border border-red-800/25 bg-gradient-to-b from-red-600 to-red-700 text-white shadow-[0_1px_2px_rgba(127,29,29,0.22),0_6px_16px_-6px_rgba(185,28,28,0.42),inset_0_1px_0_rgba(255,255,255,0.18)] hover:-translate-y-0.5 hover:from-red-700 hover:to-red-800 hover:shadow-[0_8px_20px_-6px_rgba(185,28,28,0.52)] dark:border-red-400/25 dark:from-red-600 dark:to-red-700 dark:text-white dark:hover:from-red-500 dark:hover:to-red-600',
   dangerOutline:
     'border border-stone-200 bg-white text-stone-700 shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:-translate-y-0.5 hover:border-red-400 hover:bg-red-50/90 hover:text-red-700 dark:border-white/15 dark:bg-white/[0.02] dark:text-[#d2c4aa] dark:hover:border-red-400/50 dark:hover:bg-red-950/40 dark:hover:text-red-200',
   success:
@@ -208,6 +208,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={handleClick}
       className={cn(
         !customPos && 'relative disabled:translate-y-0',
+        'overflow-hidden',
         BASE_INTERACTIVE,
         VARIANT_CLASSES[variant],
         isSuccess && SUCCESS_FEEDBACK_OVERRIDE,
@@ -240,7 +241,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           )
         )}
 
-        <span>{isLoading && loadingText ? loadingText : isSuccess && successText ? successText : children}</span>
+        <span
+          className={cn(
+            align !== 'center' && cn('flex flex-1 items-center gap-[inherit]', alignClass),
+          )}
+        >
+          {isLoading && loadingText ? loadingText : isSuccess && successText ? successText : children}
+        </span>
 
         {!isLoading && !isSuccess && rightIcon && (
           <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:translate-x-0.5">
@@ -291,6 +298,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
       onClick={handleClick}
       className={cn(
         !customPos && 'relative',
+        'overflow-hidden',
         BASE_INTERACTIVE,
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
@@ -376,6 +384,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       onClick={handleClick}
       className={cn(
         !customPos && 'relative disabled:translate-y-0',
+        'overflow-visible',
         BASE_INTERACTIVE,
         VARIANT_CLASSES[variant],
         ICON_SIZE_CLASSES[size],
@@ -390,8 +399,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : children}
       </span>
       {badgeCount !== undefined && badgeCount > 0 && (
-        <span className="absolute -top-1 -right-1 z-20 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#9a6b16] px-1 text-[10px] font-bold text-white tabular-nums shadow-sm dark:bg-[#cfa24a] dark:text-[#1a1209]">
-          {badgeCount}
+        <span className="pointer-events-none absolute -top-1.5 -right-1.5 z-20 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#9a6b16] px-1 text-[10px] leading-none font-bold text-white tabular-nums shadow-sm ring-2 ring-white dark:bg-[#cfa24a] dark:text-[#1a1209] dark:ring-[#0f0c09]">
+          {badgeCount > 99 ? '99+' : badgeCount}
         </span>
       )}
     </button>
@@ -425,6 +434,7 @@ export const FloatingActionButton = forwardRef<HTMLButtonElement, FloatingAction
         aria-hidden={!visible || undefined}
         tabIndex={visible ? 0 : -1}
         className={cn(
+          'overflow-hidden',
           BASE_INTERACTIVE,
           VARIANT_CLASSES.primary,
           'fixed right-5 bottom-5 z-25 h-12 w-12 !rounded-full p-0 shadow-[0_12px_30px_-6px_rgba(26,18,9,0.42)] hover:-translate-y-1 dark:shadow-[0_14px_34px_-6px_rgba(0,0,0,0.75)]',

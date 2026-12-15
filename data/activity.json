@@ -1,0 +1,114 @@
+[
+  {
+    "id": "f7c165e5-f697-4376-9ea1-b9783787a17e",
+    "category": "attendance",
+    "action": "Staff clocked out",
+    "detail": "Test Staff (@test.staff1)",
+    "actor": "Test Staff",
+    "createdAt": "2026-12-01T09:56:45.241Z"
+  },
+  {
+    "id": "fdc3117b-2031-4765-9918-ddcc2101e14e",
+    "category": "attendance",
+    "action": "Staff clocked in",
+    "detail": "Test Staff (@test.staff1)",
+    "actor": "Test Staff",
+    "createdAt": "2026-12-01T09:56:45.232Z"
+  },
+  {
+    "id": "95803545-4ccb-49b6-8937-5bbbb82bc6ad",
+    "category": "sale",
+    "action": "POS sale recorded",
+    "detail": "BG-S1001 · Table 2 (₱540)",
+    "actor": "Test Staff",
+    "createdAt": "2026-12-01T09:56:45.182Z"
+  },
+  {
+    "id": "ac76f5cb-48d7-4f1a-8a64-f72c4cd2ec71",
+    "category": "inventory",
+    "action": "Stock count updated",
+    "detail": "Charcoal: 14 sack",
+    "actor": "Test Staff",
+    "createdAt": "2026-12-01T09:56:45.174Z"
+  },
+  {
+    "id": "850bbd44-feb4-4e18-a03f-4dc6f4ba5393",
+    "category": "announcement",
+    "action": "Announcement posted",
+    "detail": "Prep Check (important)",
+    "actor": "Test Manager",
+    "createdAt": "2026-12-01T09:56:45.098Z"
+  },
+  {
+    "id": "40612664-01f3-4509-a122-729a7057b657",
+    "category": "inventory",
+    "action": "Inventory item added",
+    "detail": "MGR-01 · Charcoal (15 sack)",
+    "actor": "Test Manager",
+    "createdAt": "2026-12-01T09:56:45.081Z"
+  },
+  {
+    "id": "a3276a64-15bf-482c-81b7-0257ad6bfbcc",
+    "category": "settings",
+    "action": "Reservation slot limit updated",
+    "detail": "9 tables per time slot",
+    "actor": "Test Manager",
+    "createdAt": "2026-12-01T09:56:45.064Z"
+  },
+  {
+    "id": "31fc53fe-4941-465a-8118-3311fec1daf2",
+    "category": "team",
+    "action": "Staff account registered",
+    "detail": "Test Staff (@test.staff1, staff)",
+    "actor": "Admin",
+    "createdAt": "2026-12-01T09:56:44.762Z"
+  },
+  {
+    "id": "eb0f8806-374f-4cf8-805e-f09bbc0b1f64",
+    "category": "team",
+    "action": "Staff account registered",
+    "detail": "Test Manager (@test.mgr1, manager)",
+    "actor": "Admin",
+    "createdAt": "2026-12-01T09:56:44.595Z"
+  },
+  {
+    "id": "af58bfaa-ff2f-4b76-9fe7-38d91653d64e",
+    "category": "reservation",
+    "action": "Reservation booked",
+    "detail": "BG-9361 · Test Guest (2 guests, 2026-12-01 7:30 PM)",
+    "actor": "Test Guest",
+    "createdAt": "2026-11-29T10:21:04.091Z"
+  },
+  {
+    "id": "1bfdf815-6e78-4b34-8cea-9358d4bbb88d",
+    "category": "order",
+    "action": "Order completed",
+    "detail": "BG-P5422 · Raven Cuadro",
+    "actor": "Admin",
+    "createdAt": "2026-11-29T10:09:26.432Z"
+  },
+  {
+    "id": "55e6d441-4db4-4c56-b584-ab445bc51051",
+    "category": "order",
+    "action": "Order ready for pickup",
+    "detail": "BG-P5422 · Raven Cuadro",
+    "actor": "Admin",
+    "createdAt": "2026-11-29T10:09:15.931Z"
+  },
+  {
+    "id": "53992f3e-a488-490d-9fd7-f6902d70f38b",
+    "category": "order",
+    "action": "Order started on grill",
+    "detail": "BG-P5422 · Raven Cuadro",
+    "actor": "Admin",
+    "createdAt": "2026-11-29T10:09:14.185Z"
+  },
+  {
+    "id": "846e1ea9-a51b-4044-aeae-249296c5d5a9",
+    "category": "order",
+    "action": "Order marked pending",
+    "detail": "BG-P5422 · Raven Cuadro",
+    "actor": "Admin",
+    "createdAt": "2026-11-29T10:09:00.527Z"
+  }
+]

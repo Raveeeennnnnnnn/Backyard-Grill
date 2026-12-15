@@ -31,7 +31,7 @@ const SYNONYMS: Record<string, string[]> = {
     'capesante',
     'cozze',
   ],
-  fish: ['salmon', 'mackerel', 'dory', 'fish'],
+  fish: ['salmon', 'mackerel', 'dory', 'fish', 'bangus'],
   spicy: [
     'spicy',
     'spice',
@@ -120,13 +120,18 @@ const SYNONYMS: Record<string, string[]> = {
     'omelette',
     'pancake',
     'longganisa',
+    'langgonisa',
     'bacon',
     'tapa',
     'egg',
+    'benedict',
+    'bangus',
     'corned beef',
+    'brioche',
     'pandesal',
     'breakfast',
   ],
+  longganisa: ['longganisa', 'langgonisa'],
   coffee: ['latte', 'coffee', 'macchiato', 'americano', 'cappuccino', 'flat white', 'mocha', 'frappe'],
   cold: [
     'frappe',
@@ -153,11 +158,76 @@ const SYNONYMS: Record<string, string[]> = {
     'sprite',
     'tea',
     'water',
+    'beer',
+    'wine',
+    'whisky',
+    'vodka',
+    'gin',
+    'rum',
+    'tequila',
+    'brandy',
+    'cocktail',
+    'cocktails',
   ],
+  alcohol: [
+    'beer',
+    'wine',
+    'whisky',
+    'brandy',
+    'vodka',
+    'gin',
+    'rum',
+    'tequila',
+    'flavored spirit',
+    'cocktail',
+    'cocktails',
+    'lambanog',
+  ],
+  spirits: ['whisky', 'brandy', 'vodka', 'gin', 'rum', 'tequila', 'flavored spirit'],
+  liquor: ['whisky', 'brandy', 'vodka', 'gin', 'rum', 'tequila', 'flavored spirit'],
+  whiskey: ['whisky', 'whiskey', 'bourbon'],
+  cocktail: [
+    'cocktail',
+    'lambanog',
+    'rum',
+    'whiskey',
+    'bourbon',
+    'cognac',
+    'martini',
+    'mojito',
+    'margarita',
+    'negroni',
+    'daiquiri',
+    'sangria',
+    'highball',
+    'gin',
+  ],
+  cocktails: [
+    'cocktail',
+    'lambanog',
+    'rum',
+    'whiskey',
+    'bourbon',
+    'cognac',
+    'martini',
+    'mojito',
+    'margarita',
+    'negroni',
+    'daiquiri',
+    'sangria',
+    'highball',
+    'gin',
+  ],
+  alak: ['beer', 'wine', 'whisky', 'brandy', 'vodka', 'gin', 'rum', 'tequila', 'cocktail', 'lambanog'],
+  inuman: ['beer', 'wine', 'whisky', 'brandy', 'vodka', 'gin', 'rum', 'tequila', 'cocktail', 'lambanog'],
+  bar: ['beer', 'wine', 'whisky', 'brandy', 'vodka', 'gin', 'rum', 'tequila', 'cocktail', 'cocktails'],
   pasta: ['spaghetti', 'penne', 'lasagna', 'pasta', 'carbonara', 'bolognese', 'aglio', 'pesto'],
+  pizza: ['pizza', 'salami', 'bianca', 'tartufo', 'truffle', 'pulled pork', 'mozzarella'],
+  truffle: ['truffle', 'tartufo'],
   chicken: ['chicken', 'wings', 'kebab', 'hickory'],
   pork: [
     'pork',
+    'pulled pork',
     'sisig',
     'kare',
     'belly',
@@ -201,11 +271,13 @@ const SYNONYMS: Record<string, string[]> = {
     'cheddar',
     'parmesan',
     'quesadillas',
+    'quesadilla',
     'mac',
     'blue cheese',
+    'bluecheese',
   ],
-  cheese: ['cheese', 'cheesecake', 'mozzarella', 'cheddar', 'parmesan', 'quesadillas', 'mac'],
-  kids: ['kids', 'spaghetti', 'chicken', 'fries', 'quesadillas', 'pancake', 'milk'],
+  cheese: ['cheese', 'cheesecake', 'mozzarella', 'cheddar', 'parmesan', 'quesadillas', 'quesadilla', 'mac'],
+  kids: ['kids', 'spaghetti', 'chicken', 'fries', 'quesadillas', 'quesadilla', 'pancake', 'milk'],
   maanghang: [
     'spicy',
     'spice',
@@ -276,7 +348,20 @@ const SYNONYMS: Record<string, string[]> = {
   kanin: ['rice', 'garlic rice', 'java rice', 'basmati', 'cilantro rice'],
   almusal: ['breakfast', 'omelette', 'pancake', 'longganisa', 'bacon', 'tapa', 'corned beef'],
   umagahan: ['breakfast', 'omelette', 'pancake', 'longganisa', 'bacon', 'tapa'],
-  meryenda: ['burger', 'sliders', 'fries', 'pasta', 'spaghetti', 'quesadillas', 'nacho', 'cake', 'frappe'],
+  meryenda: [
+    'burger',
+    'sliders',
+    'sandwich',
+    'blt',
+    'clubhouse',
+    'fries',
+    'pasta',
+    'spaghetti',
+    'quesadillas',
+    'nacho',
+    'cake',
+    'frappe',
+  ],
   kape: ['coffee', 'latte', 'americano', 'cappuccino', 'macchiato', 'mocha', 'frappe'],
   malamig: ['frappe', 'smoothie', 'iced', 'lemonade', 'juice', 'cucumber', 'watermelon', 'coke', 'sprite'],
   inumin: ['coffee', 'frappe', 'juice', 'lemonade', 'iced tea', 'smoothie', 'coke', 'sprite', 'tea'],
@@ -358,8 +443,110 @@ const STOP_WORDS = new Set([
 
 const ADDON_CATEGORIES = new Set(['Side Dish Add-ons', 'Sauce Add-ons']);
 
+const CATEGORY_ALIASES: Record<string, string[]> = {
+  Starters: [
+    'starter',
+    'starters',
+    'appetizer',
+    'appetizers',
+    'pulutan',
+    'spinach dip',
+    'nacho grande',
+    'baked mussels',
+  ],
+  Soup: ['soup', 'soups', 'sabaw', 'cream of mushroom soup', 'cream of pumpkin soup'],
+  Salad: ['salad', 'salads', 'salata', 'caesar salad', 'roka salata', 'harvest salad', 'cobb salad'],
+  'Tomato-Based Pasta': ['tomato based pasta', 'tomato pasta', 'red pasta', 'marinara pasta'],
+  'Cream-Based Pasta': ['cream based pasta', 'cream pasta', 'white pasta'],
+  'Pesto Cream Pasta': ['pesto cream pasta', 'pesto pasta', 'pesto'],
+  'Olive Oil Pasta': ['olive oil pasta', 'aglio olio pasta'],
+  Burgers: ['burger', 'burgers', 'slider', 'sliders'],
+  Sandwiches: ['sandwich', 'sandwiches', 'blt', 'clubhouse'],
+  'Kids’ Meal': ['kids meal', "kid's meal", 'kid meal', 'kids', 'kid', 'pambata', 'junior feast'],
+  Pizza: [
+    'pizza',
+    'pizzas',
+    'salami classico',
+    'four cheese bianca',
+    'tartufo speciale',
+    'bbq pulled pork',
+    'garlic parmesan shrimp',
+  ],
+  Entree: ['entree', 'entrees', 'main', 'mains'],
+  'All Day Breakfast': [
+    'all day breakfast',
+    'breakfast',
+    'almusal',
+    'umagahan',
+    'big breakfast',
+    'eggs benedict',
+    'smoked bangus',
+  ],
+  'Filipino Entree': ['filipino entree', 'filipino dish', 'filipino dishes'],
+  'From the Grill': ['from the grill', 'grill', 'filipino bbq', 'bbq', 'barbecue', 'kebab', 'kebabs'],
+  'Good to Share': ['good to share', 'platter', 'platters', 'sharing'],
+  'Side Dish Add-ons': ['side dish add ons', 'side dish', 'side dishes', 'sides'],
+  'Sauce Add-ons': ['sauce add ons', 'sauce', 'sauces', 'dip', 'dips', 'dressing', 'dressings'],
+  Dessert: ['dessert', 'desserts', 'panghimagas', 'cake', 'cakes'],
+  'Classic Coffee': ['classic coffee'],
+  'Flavored Coffee': ['flavored coffee'],
+  'Signature Coffee': ['signature coffee'],
+  Juices: ['juice', 'juices'],
+  'Cold Drinks': ['cold drink', 'cold drinks', 'soda', 'softdrinks', 'soft drinks', 'canned drinks'],
+  Smoothies: ['smoothie', 'smoothies'],
+  Frappe: ['frappe', 'frappes'],
+  Tea: ['tea', 'teas', 'hot tea'],
+  'Imported Beers': ['imported beer', 'imported beers'],
+  'Local Beers': ['local beer', 'local beers'],
+  'White Wines': ['white wine', 'white wines'],
+  'Red Wines': ['red wine', 'red wines'],
+  Whisky: ['whisky', 'whiskey'],
+  Brandy: ['brandy'],
+  Vodka: ['vodka'],
+  Gin: ['gin'],
+  Rum: ['rum'],
+  Tequila: ['tequila'],
+  Flavored: ['flavored spirit', 'flavored spirits', 'flavored liquor', 'flavored'],
+  'Signature Cocktails': ['signature cocktail', 'signature cocktails', 'house cocktails'],
+  'Classic Cocktails': ['classic cocktail', 'classic cocktails'],
+};
+
+const PASTA_CATEGORIES = new Set([
+  'Tomato-Based Pasta',
+  'Cream-Based Pasta',
+  'Pesto Cream Pasta',
+  'Olive Oil Pasta',
+]);
+
+const COFFEE_CATEGORIES = ['Classic Coffee', 'Flavored Coffee', 'Signature Coffee'];
+const BEER_CATEGORIES = ['Imported Beers', 'Local Beers'];
+const WINE_CATEGORIES = ['White Wines', 'Red Wines'];
+const SPIRIT_CATEGORIES = ['Whisky', 'Brandy', 'Vodka', 'Gin', 'Rum', 'Tequila', 'Flavored'];
+const COCKTAIL_CATEGORIES = ['Signature Cocktails', 'Classic Cocktails'];
+const BAR_CATEGORIES = [
+  ...BEER_CATEGORIES,
+  ...WINE_CATEGORIES,
+  ...SPIRIT_CATEGORIES,
+  ...COCKTAIL_CATEGORIES,
+];
+
+function normalizeText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/pang-share/g, 'pangshare')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function stemVariants(word: string): string[] {
   const variants = [word];
+  if (word.endsWith('ies') && word.length > 4) {
+    variants.push(word.slice(0, -3) + 'y');
+  }
   if (word.endsWith('y') && word.length > 3) {
     variants.push(word.slice(0, -1));
     variants.push(word.slice(0, -1) + 'e');
@@ -376,8 +563,15 @@ function stemVariants(word: string): string[] {
 }
 
 function containsToken(haystack: string, token: string): boolean {
+  if (!token) return false;
   const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^a-zñé0-9])${escaped}`).test(haystack);
+  return new RegExp(`(^|\\s)${escaped}(?=\\s|$)`).test(haystack);
+}
+
+function containsPrefixOrToken(haystack: string, token: string): boolean {
+  if (!token) return false;
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|\\s)${escaped}`).test(haystack);
 }
 
 function extractBudget(query: string): number | null {
@@ -390,69 +584,204 @@ function extractBudget(query: string): number | null {
   return null;
 }
 
-export function matchCravings(rawQuery: string): CravingMatch[] {
+function resolveMatchedCategories(cleanPhrase: string): Set<string> {
+  const matched = new Set<string>();
+  if (!cleanPhrase) return matched;
+  if (cleanPhrase === 'pasta' || cleanPhrase === 'pastas') {
+    PASTA_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  if (cleanPhrase === 'coffee' || cleanPhrase === 'coffees' || cleanPhrase === 'kape') {
+    COFFEE_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  if (cleanPhrase === 'beer' || cleanPhrase === 'beers') {
+    BEER_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  if (cleanPhrase === 'wine' || cleanPhrase === 'wines') {
+    WINE_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  if (cleanPhrase === 'spirits' || cleanPhrase === 'liquor') {
+    SPIRIT_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  if (cleanPhrase === 'cocktail' || cleanPhrase === 'cocktails') {
+    COCKTAIL_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  if (
+    ['alcohol', 'bar', 'alak', 'inuman', 'beer wine spirits', 'beer wine and spirits'].includes(
+      cleanPhrase,
+    )
+  ) {
+    BAR_CATEGORIES.forEach((c) => matched.add(c));
+    return matched;
+  }
+  for (const [catName, aliases] of Object.entries(CATEGORY_ALIASES)) {
+    const normCat = normalizeText(catName);
+    if (cleanPhrase === normCat || aliases.includes(cleanPhrase)) {
+      matched.add(catName);
+    }
+  }
+  return matched;
+}
+
+export function matchCravings(
+  rawQuery: string,
+  catalog: ReadonlyArray<MenuItem> = ALL_DISHES,
+): CravingMatch[] {
   const query = rawQuery.trim();
   if (!query) return [];
 
   const budget = extractBudget(query);
-  const tokens = query
-    .toLowerCase()
-    .replace(/pang-share/g, 'pangshare')
-    .replace(/[^a-zñé0-9\s]/g, ' ')
+  const queryWithoutBudget = query.replace(
+    /(?:under|below|max|less than|<=|hindi lalagpas|baba sa|hanggang|around|php|₱)\s*₱?\s*\d{2,4}/gi,
+    ' ',
+  );
+  const normalizedQuery = normalizeText(queryWithoutBudget);
+  const tokens = normalizedQuery
     .split(/\s+/)
     .filter((t) => t.length >= 2 && !STOP_WORDS.has(t) && !/^\d+$/.test(t));
 
-  const expanded = new Set<string>();
-  tokens.forEach((token) => {
-    stemVariants(token).forEach((v) => expanded.add(v));
-    const mapped = SYNONYMS[token];
-    if (mapped) mapped.forEach((v) => expanded.add(v));
-  });
+  const cleanTokenPhrase = tokens.join(' ');
+  const exactCategoryMatches =
+    resolveMatchedCategories(normalizedQuery).size > 0
+      ? resolveMatchedCategories(normalizedQuery)
+      : resolveMatchedCategories(cleanTokenPhrase);
+  const isPureCategoryQuery = exactCategoryMatches.size > 0;
 
-  const wantsAddons = tokens.some((t) =>
-    ['sauce', 'dip', 'dressing', 'rice', 'kanin', 'fries', 'side', 'bread', 'add', 'addon'].includes(t),
-  );
+  const wantsAddons =
+    tokens.some((t) =>
+      ['sauce', 'sauces', 'dip', 'dips', 'dressing', 'dressings', 'rice', 'kanin', 'fries', 'side', 'sides', 'bread', 'add', 'addon', 'addons'].includes(t),
+    ) ||
+    exactCategoryMatches.has('Side Dish Add-ons') ||
+    exactCategoryMatches.has('Sauce Add-ons');
 
-  const results: CravingMatch[] = [];
+  const isDescriptiveCraving =
+    tokens.length === 0 ||
+    (!isPureCategoryQuery &&
+      tokens.some((t) =>
+        ['creamy', 'hearty', 'comfort', 'spicy', 'maanghang', 'anghang', 'share', 'pangshare', 'barkada', 'pamilya', 'bestseller', 'paborito', 'bago', 'sulit', 'sweet', 'matamis', 'light', 'crispy', 'malutong'].includes(
+          t,
+        ),
+      ));
 
-  for (const item of ALL_DISHES) {
-    if (budget !== null && item.minPrice > budget) continue;
+  const indexedResults: Array<CravingMatch & {menuIndex: number}> = [];
+
+  catalog.forEach((item, menuIndex) => {
+    if (budget !== null && item.minPrice > budget) return;
 
     if (ADDON_CATEGORIES.has(item.category) && !wantsAddons) {
-      const nameAndCat = `${item.name} ${item.category}`.toLowerCase();
-      if (!tokens.some((t) => containsToken(nameAndCat, t))) continue;
+      const nameAndCat = normalizeText(`${item.name} ${item.category}`);
+      if (!tokens.some((t) => containsToken(nameAndCat, t))) return;
     }
 
-    const fullText = `${item.name} ${item.description} ${item.category} ${item.tag ?? ''}`.toLowerCase();
-    const nameLower = item.name.toLowerCase();
+    const nameNorm = normalizeText(item.name);
+    const catNorm = normalizeText(item.category);
+    const descNorm = normalizeText(item.description);
+    const tagNorm = normalizeText(item.tag ?? '');
+    const fullNorm = `${nameNorm} ${descNorm} ${catNorm} ${tagNorm}`.trim();
+
     let score = 0;
     const matchedTerms = new Set<string>();
 
-    expanded.forEach((term) => {
-      if (containsToken(fullText, term)) {
-        score += containsToken(nameLower, term) ? 3 : 1;
-        matchedTerms.add(term);
+    if (isPureCategoryQuery) {
+      if (exactCategoryMatches.has(item.category)) {
+        score = 100;
+        matchedTerms.add(item.category);
+      } else if (
+        !ADDON_CATEGORIES.has(item.category) &&
+        tokens.length === 1 &&
+        stemVariants(tokens[0]).some((v) => containsToken(nameNorm, v))
+      ) {
+        score = 20;
+        matchedTerms.add(tokens[0]);
+      } else {
+        return;
       }
-    });
-
-    tokens.forEach((token) => {
-      if (stemVariants(token).some((v) => containsToken(fullText, v))) {
-        score += 3;
-        matchedTerms.add(token);
+    } else {
+      if (cleanTokenPhrase && nameNorm === cleanTokenPhrase) {
+        score += 60;
+        matchedTerms.add(item.name);
+      } else if (cleanTokenPhrase && tokens.length > 1 && containsToken(nameNorm, cleanTokenPhrase)) {
+        score += 35;
+        matchedTerms.add(cleanTokenPhrase);
       }
-    });
 
-    if (tokens.length === 0 && budget !== null && !ADDON_CATEGORIES.has(item.category)) {
-      score = item.tag === 'Bestseller' ? 4 : item.tag === 'Must try' ? 3 : 2;
+      let nameTokenHits = 0;
+      for (const token of tokens) {
+        const variants = stemVariants(token);
+        const synList = SYNONYMS[token] ?? [];
+
+        const inNameDirect = variants.some((v) => containsPrefixOrToken(nameNorm, v));
+        const inCatDirect = variants.some((v) => containsToken(catNorm, v));
+        const inDescDirect = variants.some((v) => containsPrefixOrToken(descNorm, v));
+        const inTagDirect = variants.some((v) => containsToken(tagNorm, v));
+
+        if (inNameDirect) {
+          score += 8;
+          nameTokenHits += 1;
+          matchedTerms.add(token);
+        } else if (inCatDirect) {
+          score += 6;
+          matchedTerms.add(token);
+        } else if (inDescDirect) {
+          score += 2.5;
+          matchedTerms.add(token);
+        } else if (inTagDirect) {
+          score += 3;
+          matchedTerms.add(token);
+        } else if (synList.length > 0) {
+          let matchedSyn = false;
+          for (const rawSyn of synList) {
+            const syn = normalizeText(rawSyn);
+            if (containsPrefixOrToken(nameNorm, syn) || containsToken(catNorm, syn)) {
+              score += 5;
+              matchedTerms.add(syn);
+              matchedSyn = true;
+              break;
+            }
+          }
+          if (!matchedSyn) {
+            for (const rawSyn of synList) {
+              const syn = normalizeText(rawSyn);
+              if (containsPrefixOrToken(fullNorm, syn)) {
+                score += 2;
+                matchedTerms.add(syn);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      if (tokens.length > 1 && nameTokenHits === tokens.length) {
+        score += 12;
+      }
+
+      if (tokens.length === 0 && budget !== null && !ADDON_CATEGORIES.has(item.category)) {
+        score = 5;
+      }
+
+      if (score === 0) return;
+
+      if (isDescriptiveCraving) {
+        if (item.tag === 'Bestseller') score += 2;
+        else if (item.tag === 'Must try') score += 1.5;
+        else if (item.tag === 'New') score += 0.5;
+      }
+
+      if (ADDON_CATEGORIES.has(item.category) && !wantsAddons) {
+        score -= 4;
+      }
     }
 
-    if (score === 0) continue;
-
-    if (item.tag === 'Bestseller') score += 2;
-    else if (item.tag === 'Must try') score += 1.5;
-    else if (item.tag === 'New') score += 0.5;
+    if (score <= 0) return;
 
     if (budget !== null) score += 1;
+    if (item.isFeatured && item.availabilityStatus !== 'unavailable') score += 1.5;
 
     const reasons: string[] = [];
     if (budget !== null) reasons.push(`Under ₱${budget}`);
@@ -460,8 +789,15 @@ export function matchCravings(rawQuery: string): CravingMatch[] {
     if (termPreview.length > 0) reasons.push(termPreview.join(' · '));
     if (item.tag) reasons.push(item.tag);
 
-    results.push({item, score, reasons});
-  }
+    indexedResults.push({item, score, reasons, menuIndex});
+  });
 
-  return results.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.item.minPrice - b.item.minPrice));
+  return indexedResults
+    .sort((a, b) => {
+      const aUnavailable = a.item.availabilityStatus === 'unavailable' ? 1 : 0;
+      const bUnavailable = b.item.availabilityStatus === 'unavailable' ? 1 : 0;
+      if (aUnavailable !== bUnavailable) return aUnavailable - bUnavailable;
+      return b.score !== a.score ? b.score - a.score : a.menuIndex - b.menuIndex;
+    })
+    .map(({item, score, reasons}) => ({item, score, reasons}));
 }

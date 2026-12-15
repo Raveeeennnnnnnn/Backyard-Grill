@@ -1,0 +1,14 @@
+[
+  {
+    "id": "att-17859dc8-c7a0-4cc7-9c57-826f98fb0806",
+    "staffId": "36ccfb54-8df4-4ea3-b652-cc312b41aaf9",
+    "staffName": "Test Staff",
+    "staffUsername": "test.staff1",
+    "staffRole": "staff",
+    "date": "2026-12-01",
+    "clockInAt": "2026-12-01T09:56:45.191Z",
+    "clockOutAt": "2026-12-01T09:56:45.238Z",
+    "shiftNote": "Closing",
+    "status": "completed"
+  }
+]
