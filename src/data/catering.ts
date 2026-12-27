@@ -38,6 +38,7 @@ export interface CateringSetupPhoto {
   src: string;
   alt: string;
   caption: string;
+  objectPosition?: string;
 }
 
 export interface CateringReservationPrefill {
@@ -62,16 +63,37 @@ export const CATERING_SETUP_PHOTOS: CateringSetupPhoto[] = [
     src: '/images/catering/banahaw-lawn.jpg',
     alt: 'Backyard Grill outdoor catering banquet overlooking Mount Banahaw with curved white buffet counters and rustic timber tables',
     caption: 'Outdoor lawn banquet with live grill station · Lucban, Quezon',
+    objectPosition: 'object-[50%_58%]',
   },
   {
     src: '/images/catering/pavilion-buffet.jpg',
     alt: 'Covered timber pavilion buffet setup featuring brass warming lamps, chafing dishes, and folded linen table settings',
     caption: 'Styled pavilion buffet with brass heat lamps & full table setting',
+    objectPosition: 'object-[50%_68%]',
   },
   {
     src: '/images/catering/garden-setup.jpg',
     alt: 'Curved white catering counters set along a green garden pond with beverage dispensers and table florals',
     caption: 'Full-service buffet counters prepared for milestone gatherings',
+    objectPosition: 'object-[50%_64%]',
+  },
+  {
+    src: '/images/catering/pavilion-long-table.jpg',
+    alt: 'Long rustic timber table inside the open-air garden pavilion dressed with burlap runner, gold chargers, folded napkins, and hanging begonias',
+    caption: 'Rustic timber banquet table with burlap runners & garden florals',
+    objectPosition: 'object-[50%_56%]',
+  },
+  {
+    src: '/images/catering/banquet-glassware.jpg',
+    alt: 'Polished wine glasses, textured crystal tumblers, folded beige napkins, and gold charger plates arranged along a wooden banquet table beside the buffet counter',
+    caption: 'Polished wine glasses, crystal tumblers & gold-rimmed place settings',
+    objectPosition: 'object-[50%_54%]',
+  },
+  {
+    src: '/images/catering/garden-dining-table.jpg',
+    alt: 'Al fresco wooden table with woven dark rattan chairs, stemmed glassware, and floral centerpieces surrounded by lush garden greenery',
+    caption: 'Al fresco rattan-seated dining table dressed for private receptions',
+    objectPosition: 'object-[50%_55%]',
   },
 ];
 
@@ -443,7 +465,8 @@ export const CATERING_PACKAGES: CateringPackage[] = [
 ];
 
 export function formatPesoCatering(amount: number): string {
-  return `₱${amount.toLocaleString('en-PH', {
+  const safe = typeof amount === 'number' && Number.isFinite(amount) ? amount : 0;
+  return `₱${safe.toLocaleString('en-PH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

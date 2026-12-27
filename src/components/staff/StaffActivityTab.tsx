@@ -72,7 +72,7 @@ export function StaffActivityTab({activity}: StaffActivityTabProps) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search audit events, guest names, or staff actor…"
+            placeholder="Search activity"
             aria-label="Search activity history"
             className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white py-2 pr-9 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
@@ -93,7 +93,7 @@ export function StaffActivityTab({activity}: StaffActivityTabProps) {
           aria-label="Filter activity category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as 'all' | ActivityCategory)}
-          className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+          className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 sm:w-auto dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
         >
           <option value="all">All categories</option>
           <option value="sale">Sales &amp; POS</option>
@@ -134,7 +134,7 @@ export function StaffActivityTab({activity}: StaffActivityTabProps) {
                     })}
                   </span>
                 </div>
-                <p className="mt-0.5 text-slate-600 dark:text-slate-300">{entry.detail}</p>
+                <p className="mt-0.5 break-words text-slate-600 dark:text-slate-300">{entry.detail}</p>
                 <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
                   Actor: {entry.actor} · {entry.category}
                 </p>

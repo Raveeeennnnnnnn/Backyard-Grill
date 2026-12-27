@@ -57,7 +57,7 @@ export function StaffReviewsTab({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search guest, dish, or comment…"
+              placeholder="Search reviews"
               aria-label="Search guest reviews"
               className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white py-2 pr-9 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
@@ -87,7 +87,7 @@ export function StaffReviewsTab({
                 key={key}
                 type="button"
                 onClick={() => setRatingFilter(key)}
-                className={`min-h-[32px] cursor-pointer rounded-md px-3 py-1 text-xs font-medium ${
+                className={`min-h-[32px] cursor-pointer rounded-md px-1.5 py-1 text-xs font-medium min-[375px]:px-3 ${
                   ratingFilter === key
                     ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -99,7 +99,7 @@ export function StaffReviewsTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center lg:justify-between">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 lg:flex lg:items-center lg:justify-between">
           <div className="relative lg:w-48">
             <select
               aria-label="Sort guest reviews"

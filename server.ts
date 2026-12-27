@@ -6407,6 +6407,9 @@ async function startServer() {
       },
       appType: 'spa',
     });
+    app.all('/api/*', (_req, res) => {
+      res.status(404).json({ok: false, error: 'API endpoint not found.'});
+    });
     app.use(vite.middlewares);
   } else {
     const distDir = activeDistDir;

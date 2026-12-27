@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -71,6 +71,18 @@ export function StaffOrdersTab({
   const [search, setSearch] = useState('');
   const [confirmCancelCode, setConfirmCancelCode] = useState<string | null>(null);
   const [receiptPreviewOrder, setReceiptPreviewOrder] = useState<PickupOrderRecord | null>(null);
+
+  useEffect(() => {
+    if (!receiptPreviewOrder) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setReceiptPreviewOrder(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [receiptPreviewOrder]);
 
   const pendingGcashCount = useMemo(
     () =>
@@ -282,7 +294,7 @@ export function StaffOrdersTab({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search order code, customer, phone, dish, or GCash ref…"
+              placeholder="Search orders"
               aria-label="Search pickup orders"
               className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-9 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
             />
@@ -298,7 +310,7 @@ export function StaffOrdersTab({
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 lg:inline-flex lg:shrink-0 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="grid grid-cols-1 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 min-[360px]:grid-cols-3 lg:inline-flex lg:shrink-0 dark:border-slate-800 dark:bg-slate-950/60">
             {(
               [
                 ['active', 'Active Queue'],
@@ -310,19 +322,19 @@ export function StaffOrdersTab({
                 key={key}
                 type="button"
                 onClick={() => setStatusFilter(key)}
-                className={`inline-flex min-h-[32px] cursor-pointer items-center justify-center rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`inline-flex min-h-[34px] min-w-0 cursor-pointer items-center justify-center rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors min-[390px]:px-2.5 min-[390px]:text-xs ${
                   statusFilter === key
                     ? 'bg-indigo-600 font-semibold text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
-                {label}
+                <span className="truncate">{label}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:items-center">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:flex lg:items-center">
           <div className="relative lg:w-44">
             <select
               aria-label="Filter by order status"
@@ -387,7 +399,7 @@ export function StaffOrdersTab({
               exportOrdersCsv(filtered, statusFilter);
               onExported?.(filtered.length);
             }}
-            className={`${BTN_SECONDARY} ${BTN_SM} col-span-2 w-full px-3 sm:col-span-1 lg:ml-auto lg:w-auto`}
+            className={`${BTN_SECONDARY} ${BTN_SM} col-span-1 w-full px-3 min-[360px]:col-span-2 sm:col-span-1 lg:ml-auto lg:w-auto`}
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Export CSV ({filtered.length})</span>
@@ -686,7 +698,7 @@ export function StaffOrdersTab({
             if (e.target === e.currentTarget) setReceiptPreviewOrder(null);
           }}
         >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#007DFE]/35 bg-white shadow-2xl dark:border-[#3b9bff]/35 dark:bg-slate-900">
+          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#007DFE]/35 bg-white shadow-2xl dark:border-[#3b9bff]/35 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#0062e6] to-[#007DFE] px-4 py-3 text-white">
               <div>
                 <p className="font-mono text-xs font-bold tabular-nums">

@@ -1,7 +1,9 @@
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent} from 'react';
 import {MotionConfig, motion} from 'motion/react';
 import {
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Image as ImageIcon,
   MapPin,
@@ -23,8 +25,6 @@ import {
   MY_ORDER_STORAGE_KEY,
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
-  VAT_EXCLUSIVE_LABEL,
-  VAT_EXCLUSIVE_NOTICE,
   cancelPickupOrder,
   computeTrayTotals,
   createPickupOrder,
@@ -127,6 +127,10 @@ export function OrderTrayDrawer({
   const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('pickup');
   const [pickupDate, setPickupDate] = useState(defaultSchedule.date);
   const [pickupTime, setPickupTime] = useState(defaultSchedule.time);
+  const [isPickupTimeOpen, setIsPickupTimeOpen] = useState(false);
+  const isPickupTimeOpenRef = useRef(false);
+  const pickupTimeDropdownRef = useRef<HTMLDivElement | null>(null);
+  const pickupTimeListboxRef = useRef<HTMLDivElement | null>(null);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
@@ -185,15 +189,47 @@ export function OrderTrayDrawer({
     return slots;
   }, [pickupDate, todayIso]);
 
-  const hasOpenPickupSlot = timeSlotsForDate.some((s) => s.available);
+  const availableTimeSlots = useMemo(
+    () => timeSlotsForDate.filter((s) => s.available),
+    [timeSlotsForDate],
+  );
+  const hasOpenPickupSlot = availableTimeSlots.length > 0;
 
   useEffect(() => {
     const valid = timeSlotsForDate.some((s) => s.label === pickupTime && s.available);
     if (!valid) {
-      const firstOpen = timeSlotsForDate.find((s) => s.available);
+      const firstOpen = availableTimeSlots[0];
       if (firstOpen) setPickupTime(firstOpen.label);
     }
-  }, [timeSlotsForDate, pickupTime]);
+  }, [timeSlotsForDate, availableTimeSlots, pickupTime]);
+
+  useEffect(() => {
+    if (!isPickupTimeOpen) return;
+    const rafId = window.requestAnimationFrame(() => {
+      pickupTimeListboxRef.current?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    });
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (target && pickupTimeDropdownRef.current && !pickupTimeDropdownRef.current.contains(target)) {
+        setIsPickupTimeOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [isPickupTimeOpen]);
+
+  useEffect(() => {
+    isPickupTimeOpenRef.current = isPickupTimeOpen;
+  }, [isPickupTimeOpen]);
+
+  useEffect(() => {
+    setIsPickupTimeOpen(false);
+  }, [isOpen, viewMode, pickupDate]);
 
   useEffect(() => {
     const justOpened = isOpen && !wasOpenRef.current;
@@ -218,6 +254,7 @@ export function OrderTrayDrawer({
     if (!isOpen) return;
     const controller = new AbortController();
     void fetchPaymentConfig(controller.signal).then((cfg) => {
+      if (controller.signal.aborted) return;
       setGcashConfig(cfg);
       if (!cfg.enabled) {
         setPaymentChannel('counter');
@@ -227,7 +264,13 @@ export function OrderTrayDrawer({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (isPickupTimeOpenRef.current) {
+          setIsPickupTimeOpen(false);
+          return;
+        }
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => {
@@ -543,7 +586,7 @@ export function OrderTrayDrawer({
           transition={{duration: 0.25, ease: [0.16, 1, 0.3, 1]}}
           className="flex h-full w-full max-w-[480px] flex-col border-l border-[#9a6b16]/25 bg-white text-stone-900 shadow-2xl dark:border-[#cfa24a]/30 dark:bg-[#120e0b] dark:text-[#efe7d8]"
         >
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-stone-200 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 sm:py-4 dark:border-white/[0.08]">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-stone-200 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 min-[390px]:px-5 sm:py-4 dark:border-white/[0.08]">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#9a6b16]/25 bg-[#9a6b16]/10 text-[#8a5d10] dark:border-[#cfa24a]/30 dark:bg-[#cfa24a]/15 dark:text-[#e2bd72]">
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -570,27 +613,27 @@ export function OrderTrayDrawer({
           </header>
 
           {activeOrder && (
-            <div className="shrink-0 border-b border-stone-200 bg-[#faf7f2] px-5 py-2.5 dark:border-white/[0.08] dark:bg-black/30">
+            <div className="shrink-0 border-b border-stone-200 bg-[#faf7f2] px-4 py-2.5 min-[390px]:px-5 dark:border-white/[0.08] dark:bg-black/30">
               <div className="grid grid-cols-2 gap-1 rounded-xl border border-stone-200 bg-white p-1 dark:border-white/10 dark:bg-[#17120e]">
                 <button
                   type="button"
                   onClick={() => setViewMode('tray')}
-                  className={`${getSegmentedTabClass(viewMode === 'tray')} justify-center`}
+                  className={`${getSegmentedTabClass(viewMode === 'tray')} min-w-0 justify-center px-2 text-[11px] min-[390px]:px-3 min-[390px]:text-xs`}
                 >
-                  Order Tray ({totalCount})
+                  <span className="truncate">Order Tray ({totalCount})</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('ticket')}
-                  className={`${getSegmentedTabClass(viewMode === 'ticket')} justify-center`}
+                  className={`${getSegmentedTabClass(viewMode === 'ticket')} min-w-0 justify-center px-2 text-[11px] min-[390px]:px-3 min-[390px]:text-xs`}
                 >
-                  Active Ticket ({activeOrder.order.orderCode})
+                  <span className="truncate">Ticket ({activeOrder.order.orderCode})</span>
                 </button>
               </div>
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] min-[390px]:px-5 min-[390px]:pt-5">
             {viewMode === 'ticket' && activeOrder && statusMeta ? (
               <div className="space-y-5">
                 <div className="rounded-2xl border border-[#9a6b16]/30 bg-[#faf7f2] p-4.5 dark:border-[#cfa24a]/35 dark:bg-[#17120e]">
@@ -1133,11 +1176,11 @@ export function OrderTrayDrawer({
                                   type="button"
                                   onClick={() => onUpdateQty(item.dishId, item.optionLabel, -1)}
                                   aria-label={`Decrease quantity of ${item.dishName}`}
-                                  className="flex h-7 w-7 cursor-pointer items-center justify-center text-stone-700 hover:text-[#7c530e] dark:text-[#efe7d8] dark:hover:text-[#e2bd72]"
+                                  className="flex h-9 w-9 cursor-pointer items-center justify-center text-stone-700 hover:text-[#7c530e] sm:h-8 sm:w-8 dark:text-[#efe7d8] dark:hover:text-[#e2bd72]"
                                 >
-                                  <Minus className="h-3 w-3" aria-hidden="true" />
+                                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
-                                <span className="min-w-[24px] text-center text-xs font-bold tabular-nums">
+                                <span className="min-w-[26px] text-center text-xs font-bold tabular-nums">
                                   {item.quantity}
                                 </span>
                                 <button
@@ -1145,9 +1188,9 @@ export function OrderTrayDrawer({
                                   onClick={() => onUpdateQty(item.dishId, item.optionLabel, 1)}
                                   disabled={isSoldOut || item.quantity >= 25}
                                   aria-label={`Increase quantity of ${item.dishName}`}
-                                  className="flex h-7 w-7 cursor-pointer items-center justify-center text-stone-700 hover:text-[#7c530e] disabled:opacity-40 dark:text-[#efe7d8] dark:hover:text-[#e2bd72]"
+                                  className="flex h-9 w-9 cursor-pointer items-center justify-center text-stone-700 hover:text-[#7c530e] disabled:opacity-40 sm:h-8 sm:w-8 dark:text-[#efe7d8] dark:hover:text-[#e2bd72]"
                                 >
-                                  <Plus className="h-3 w-3" aria-hidden="true" />
+                                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
                               </div>
 
@@ -1155,7 +1198,7 @@ export function OrderTrayDrawer({
                                 type="button"
                                 onClick={() => onRemoveItem(item.dishId, item.optionLabel)}
                                 aria-label={`Remove ${item.dishName}`}
-                                className="cursor-pointer rounded-md p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:text-[#8f8477] dark:hover:bg-red-950/30 dark:hover:text-red-300"
+                                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-stone-400 hover:bg-red-50 hover:text-red-600 sm:h-8 sm:w-8 dark:text-[#8f8477] dark:hover:bg-red-950/30 dark:hover:text-red-300"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1206,7 +1249,7 @@ export function OrderTrayDrawer({
                     <span className="block text-xs font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
                       1. Order Type
                     </span>
-                    <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Order type">
+                    <div className="mt-2 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2" role="radiogroup" aria-label="Order type">
                       {(
                         [
                           ['pickup', 'In-store Pickup'],
@@ -1263,25 +1306,100 @@ export function OrderTrayDrawer({
                         or call {RESTAURANT_PHONE}.
                       </p>
                     ) : (
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <Clock className="h-4 w-4 shrink-0 text-[#8a5d10] dark:text-[#cfa24a]" aria-hidden="true" />
-                        <select
-                          aria-label="Pickup time"
-                          value={pickupTime}
-                          onChange={(e) => {
-                            setPickupTime(e.target.value);
-                            setSubmitError('');
+                      <div ref={pickupTimeDropdownRef} className="relative mt-2.5 min-w-0">
+                        <button
+                          type="button"
+                          aria-label={fulfillmentType === 'dine-in' ? 'Arrival time' : 'Pickup time'}
+                          aria-haspopup="listbox"
+                          aria-expanded={isPickupTimeOpen}
+                          onClick={() => setIsPickupTimeOpen((open) => !open)}
+                          onKeyDown={(e) => {
+                            if (availableTimeSlots.length === 0) return;
+                            const currentIdx = availableTimeSlots.findIndex(
+                              (slot) => slot.label === pickupTime,
+                            );
+                            if (e.key === 'ArrowDown') {
+                              e.preventDefault();
+                              const nextIdx =
+                                currentIdx < availableTimeSlots.length - 1 ? currentIdx + 1 : 0;
+                              setPickupTime(availableTimeSlots[nextIdx].label);
+                              setSubmitError('');
+                            } else if (e.key === 'ArrowUp') {
+                              e.preventDefault();
+                              const prevIdx =
+                                currentIdx > 0 ? currentIdx - 1 : availableTimeSlots.length - 1;
+                              setPickupTime(availableTimeSlots[prevIdx].label);
+                              setSubmitError('');
+                            }
                           }}
-                          className={inputClass}
+                          className={`${inputClass} flex cursor-pointer items-center justify-between gap-2.5 text-left ${
+                            isPickupTimeOpen
+                              ? 'border-[#9a6b16] ring-[3px] ring-[#9a6b16]/15 dark:border-[#cfa24a] dark:ring-[#cfa24a]/15'
+                              : ''
+                          }`}
                         >
-                          {timeSlotsForDate
-                            .filter((slot) => slot.available)
-                            .map((slot) => (
-                              <option key={slot.label} value={slot.label}>
-                                {slot.label}
-                              </option>
-                            ))}
-                        </select>
+                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                            <Clock
+                              className="h-4 w-4 shrink-0 text-[#8a5d10] dark:text-[#cfa24a]"
+                              aria-hidden="true"
+                            />
+                            <span className="min-w-0 flex-1 truncate font-medium tabular-nums">
+                              {pickupTime}
+                            </span>
+                          </span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-[#8a5d10] transition-transform duration-200 dark:text-[#cfa24a] ${
+                              isPickupTimeOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        {isPickupTimeOpen && (
+                          <div
+                            ref={pickupTimeListboxRef}
+                            role="listbox"
+                            aria-label={
+                              fulfillmentType === 'dine-in'
+                                ? 'Available arrival times'
+                                : 'Available pickup times'
+                            }
+                            className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-60 overflow-y-auto overscroll-contain rounded-xl border border-[#9a6b16]/30 bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(28,20,10,0.28)] dark:border-[#cfa24a]/35 dark:bg-[#19130e] dark:shadow-[0_22px_48px_-8px_rgba(0,0,0,0.85)]"
+                          >
+                            {availableTimeSlots.map((slot) => {
+                              const isSelected = slot.label === pickupTime;
+                              return (
+                                <button
+                                  key={slot.label}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={isSelected}
+                                  onClick={() => {
+                                    setPickupTime(slot.label);
+                                    setSubmitError('');
+                                    setIsPickupTimeOpen(false);
+                                  }}
+                                  className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm transition-colors ${
+                                    isSelected
+                                      ? 'bg-[#9a6b16]/12 font-semibold text-[#7c530e] dark:bg-[#cfa24a]/16 dark:text-[#f8edd2]'
+                                      : 'font-normal text-stone-700 hover:bg-stone-100/90 dark:text-[#e2d4b7] dark:hover:bg-white/[0.06]'
+                                  }`}
+                                >
+                                  <span className="min-w-0 flex-1 truncate tabular-nums">
+                                    {slot.label}
+                                  </span>
+                                  {isSelected && (
+                                    <Check
+                                      className="h-4 w-4 shrink-0 text-[#8a5d10] dark:text-[#cfa24a]"
+                                      strokeWidth={2.5}
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1291,7 +1409,7 @@ export function OrderTrayDrawer({
                       3. Payment Method
                     </span>
                     <div
-                      className="grid grid-cols-2 gap-2.5"
+                      className="grid grid-cols-1 gap-2.5 min-[375px]:grid-cols-2"
                       role="radiogroup"
                       aria-label="Payment method"
                     >
@@ -1509,7 +1627,7 @@ export function OrderTrayDrawer({
                             setCustomerName(e.target.value);
                             if (submitError) setSubmitError('');
                           }}
-                          placeholder="Juan Dela Cruz"
+                          placeholder="Enter your full name"
                           className={inputClass}
                         />
                       </div>
@@ -1547,7 +1665,7 @@ export function OrderTrayDrawer({
                           setNotes(e.target.value);
                           if (submitError) setSubmitError('');
                         }}
-                        placeholder="e.g. Sweet Soy ribs, Buffalo wings, less ice, extra utensils"
+                        placeholder="Add flavors or special notes"
                         className={`${inputClass} resize-y`}
                       />
                     </div>
@@ -1574,16 +1692,7 @@ export function OrderTrayDrawer({
           </div>
 
           {viewMode === 'tray' && trayItems.length > 0 && (
-            <footer className="shrink-0 border-t border-stone-200 bg-[#faf7f2] px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-white/[0.08] dark:bg-[#0f0c09]">
-              <div className="mb-2.5 border-b border-dashed border-stone-300 pb-2.5 dark:border-white/15">
-                <p className="text-[10px] font-bold tracking-[0.14em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
-                  {VAT_EXCLUSIVE_LABEL}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-stone-600 dark:text-[#c7b99e]">
-                  {VAT_EXCLUSIVE_NOTICE}
-                </p>
-              </div>
-
+            <footer className="shrink-0 border-t border-stone-200 bg-[#faf7f2] px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] min-[390px]:px-5 dark:border-white/[0.08] dark:bg-[#0f0c09]">
               <div className="mb-3 space-y-1">
                 <div className="flex items-center justify-between text-xs text-stone-600 dark:text-[#a1968a]">
                   <span>

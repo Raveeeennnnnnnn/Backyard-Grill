@@ -46,8 +46,6 @@ import {
 } from '../data/reservations';
 import {Button, ButtonLink, getSegmentedTabClass, getSelectionButtonClass} from './ui/Button';
 
-const EMAIL_REGEX = /^[^\s@<>()[\]\\,;:"']+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
 interface CateringBookingPanelProps {
   selectedPackageId: CateringPackageId;
   selectedPax: number;
@@ -112,10 +110,10 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
     'Lunch',
   );
   const [eventType, setEventType] = useState<string>('Birthday Celebration');
+  const [isOccasionOpen, setIsOccasionOpen] = useState(false);
   const [showMenuEditor, setShowMenuEditor] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [honeypot, setHoneypot] = useState('');
 
@@ -134,12 +132,38 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
   const [cancelError, setCancelError] = useState('');
   const [copiedDetails, setCopiedDetails] = useState(false);
 
+  const occasionDropdownRef = useRef<HTMLDivElement>(null);
   const lookupCodeRef = useRef<HTMLInputElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const guestNameRef = useRef<HTMLInputElement>(null);
   const guestPhoneRef = useRef<HTMLInputElement>(null);
   const prevPackageIdRef = useRef<CateringPackageId>(activePackage.id);
   const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isOccasionOpen) return;
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (
+        occasionDropdownRef.current &&
+        !occasionDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOccasionOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOccasionOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOccasionOpen]);
 
   const selectedDateCloseLabel =
     getStoreHoursForDate(eventDate).close === 1440 ? '12:00 MN' : '10:00 PM';
@@ -279,6 +303,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
         controller.signal,
       )
         .then((latest) => {
+          if (controller.signal.aborted) return;
           if (!latest) {
             setBooking((current) => {
               if (
@@ -366,7 +391,6 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
 
     const trimmedName = guestName.trim();
     const trimmedPhone = guestPhone.trim();
-    const trimmedEmail = guestEmail.trim().toLowerCase();
     const digits = trimmedPhone.replace(/\D/g, '');
 
     if (trimmedName.length < 2) {
@@ -377,10 +401,6 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
     if (digits.length < 7 || digits.length > 15 || /^(\d)\1+$/.test(digits)) {
       setErrorMsg('Please enter a valid mobile or telephone number (e.g. 09XX XXX XXXX).');
       guestPhoneRef.current?.focus();
-      return;
-    }
-    if (trimmedEmail && (trimmedEmail.length > 120 || !EMAIL_REGEX.test(trimmedEmail))) {
-      setErrorMsg('Please enter a valid email address or leave it blank.');
       return;
     }
     if (
@@ -433,7 +453,6 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                 : {},
           name: trimmedName,
           phone: trimmedPhone,
-          ...(trimmedEmail ? {email: trimmedEmail} : {}),
           notes: notes.trim(),
           website: honeypot.trim() || undefined,
         },
@@ -613,12 +632,12 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
         )}
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] 2xl:gap-10">
         {/* Left: Catering Reservation Form */}
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-5 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+          className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
         >
           {/* 1. Package & PAX */}
           <div>
@@ -632,7 +651,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
             </div>
 
             <div className="mt-3 space-y-2.5">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-4">
                 {CATERING_PACKAGES.map((pkg) => {
                   const isActive = pkg.id === activePackage.id;
                   return (
@@ -651,7 +670,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                           setBookingPax(pkg.tiers[0]?.pax ?? 35);
                         }
                       }}
-                      className={`${getSelectionButtonClass({active: isActive, size: 'sm'})} w-full !px-2 text-center text-xs whitespace-nowrap`}
+                      className={`${getSelectionButtonClass({active: isActive, size: 'sm'})} w-full !px-2 text-center text-xs leading-tight min-[375px]:whitespace-nowrap`}
                     >
                       {pkg.shortLabel}
                     </button>
@@ -660,7 +679,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
               </div>
 
               {activePackage.id === 'breakfast' && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[375px]:grid-cols-2">
                   {(['sunrise-feast', 'morning-table'] as const).map((spreadId) => {
                     const isActive = bookingBreakfastSpread === spreadId;
                     return (
@@ -715,21 +734,25 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
 
           {/* 2. Event Date & Service Schedule */}
           <div className="mt-6 border-t border-stone-200 pt-6 dark:border-white/[0.08]">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <div className="mb-2 flex items-baseline justify-between gap-2">
-                  <label
-                    htmlFor="catering-event-date"
-                    className="block text-xs font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]"
-                  >
-                    2. Event Date
-                  </label>
-                  <span className="text-[11px] font-medium text-stone-600 tabular-nums dark:text-[#b5aa9c]">
-                    {formatReservationDate(eventDate)}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
+              <div className="min-w-0">
+                <label
+                  htmlFor="catering-event-date"
+                  className="mb-2 block text-xs font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]"
+                >
+                  2. Event Date
+                </label>
+                <div className="relative flex min-h-[46px] w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border border-stone-300 bg-[#faf7f2] px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus-within:border-[#9a6b16] focus-within:ring-[3px] focus-within:ring-[#9a6b16]/15 dark:border-[#cfa24a]/25 dark:bg-black/45 dark:text-[#efe7d8] dark:focus-within:border-[#cfa24a] dark:focus-within:ring-[#cfa24a]/15">
+                  <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <CalendarDays
+                      className="h-4 w-4 shrink-0 text-[#8a5d10] dark:text-[#cfa24a]"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 truncate font-medium tabular-nums">
+                      {formatReservationDate(eventDate)}
+                    </span>
                   </span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <CalendarDays
+                  <ChevronDown
                     className="h-4 w-4 shrink-0 text-[#8a5d10] dark:text-[#cfa24a]"
                     aria-hidden="true"
                   />
@@ -739,36 +762,104 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                     value={eventDate}
                     min={todayIso}
                     max={maxEventDate}
+                    onClick={(e) => {
+                      try {
+                        e.currentTarget.showPicker?.();
+                      } catch {
+                        // Browser fallback handles tap/click natively
+                      }
+                    }}
                     onChange={(e) => {
                       if (e.target.value) {
                         setEventDate(e.target.value);
                         setErrorMsg('');
                       }
                     }}
-                    className={`${inputClass} tabular-nums`}
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
                 </div>
               </div>
 
-              <div>
+              <div ref={occasionDropdownRef} className="relative min-w-0">
                 <label
+                  id="catering-event-type-label"
                   htmlFor="catering-event-type"
                   className="mb-2 block text-xs font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]"
                 >
                   Occasion
                 </label>
-                <select
+
+                <button
                   id="catering-event-type"
-                  value={eventType}
-                  onChange={(e) => setEventType(e.target.value)}
-                  className={inputClass}
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={isOccasionOpen}
+                  aria-labelledby="catering-event-type-label catering-event-type"
+                  onClick={() => setIsOccasionOpen((open) => !open)}
+                  onKeyDown={(e) => {
+                    const currentIdx = CATERING_EVENT_TYPES.indexOf(
+                      eventType as (typeof CATERING_EVENT_TYPES)[number],
+                    );
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      const nextIdx =
+                        currentIdx < CATERING_EVENT_TYPES.length - 1 ? currentIdx + 1 : 0;
+                      setEventType(CATERING_EVENT_TYPES[nextIdx]);
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      const prevIdx =
+                        currentIdx > 0 ? currentIdx - 1 : CATERING_EVENT_TYPES.length - 1;
+                      setEventType(CATERING_EVENT_TYPES[prevIdx]);
+                    }
+                  }}
+                  className={`${inputClass} flex cursor-pointer items-center justify-between gap-2 text-left`}
                 >
-                  {CATERING_EVENT_TYPES.map((evt) => (
-                    <option key={evt} value={evt}>
-                      {evt}
-                    </option>
-                  ))}
-                </select>
+                  <span className="min-w-0 flex-1 truncate font-medium">{eventType}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#8a5d10] transition-transform duration-200 dark:text-[#cfa24a] ${
+                      isOccasionOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {isOccasionOpen && (
+                  <div
+                    role="listbox"
+                    aria-labelledby="catering-event-type-label"
+                    className="absolute top-full right-0 left-0 z-30 mt-1.5 overflow-hidden rounded-xl border border-[#9a6b16]/30 bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(28,20,10,0.28)] dark:border-[#cfa24a]/35 dark:bg-[#19130e] dark:shadow-[0_22px_48px_-8px_rgba(0,0,0,0.85)]"
+                  >
+                    {CATERING_EVENT_TYPES.map((evt) => {
+                      const isSelected = evt === eventType;
+                      return (
+                        <button
+                          key={evt}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setEventType(evt);
+                            setIsOccasionOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left text-sm transition-colors ${
+                            isSelected
+                              ? 'bg-[#9a6b16]/12 font-semibold text-[#7c530e] dark:bg-[#cfa24a]/16 dark:text-[#f8edd2]'
+                              : 'font-normal text-stone-700 hover:bg-stone-100/90 dark:text-[#e2d4b7] dark:hover:bg-white/[0.06]'
+                          }`}
+                        >
+                          <span className="min-w-0 flex-1 truncate">{evt}</span>
+                          {isSelected && (
+                            <Check
+                              className="h-4 w-4 shrink-0 text-[#8a5d10] dark:text-[#cfa24a]"
+                              strokeWidth={2.5}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -790,7 +881,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
               <div
                 role="tablist"
                 aria-label="Catering service period"
-                className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-stone-200/90 bg-[#faf7f2] p-1 dark:border-white/10 dark:bg-black/40"
+                className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border border-[#9a6b16]/25 bg-[#faf7f2] p-1.5 min-[414px]:grid-cols-4 dark:border-[#cfa24a]/25 dark:bg-black/45"
               >
                 {periodTabs.map((tab) => {
                   const isTabActive = activePeriod === tab.id;
@@ -802,9 +893,11 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                       role="tab"
                       aria-selected={isTabActive}
                       onClick={() => setActivePeriod(tab.id)}
-                      className={`${getSegmentedTabClass(isTabActive)} flex-col !gap-0.5 !px-1.5 !py-1.5 text-center ${
-                        isTabEmpty && !isTabActive ? 'opacity-55' : ''
-                      }`}
+                      className={`${getSegmentedTabClass(isTabActive)} min-w-0 flex-col !gap-0.5 border !px-1.5 !py-1.5 text-center ${
+                        isTabActive
+                          ? 'border-[#7c530e]/35 dark:border-[#f5dc99]/40'
+                          : 'border-stone-200/90 bg-white/85 hover:border-[#9a6b16]/45 dark:border-[#cfa24a]/20 dark:bg-[#16110d] dark:hover:border-[#cfa24a]/45'
+                      } ${isTabEmpty && !isTabActive ? 'opacity-55' : ''}`}
                     >
                       <span className="text-[11px] leading-tight font-semibold sm:text-xs">
                         {tab.label}
@@ -820,7 +913,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
               <div
                 role="radiogroup"
                 aria-label="Catering service schedule"
-                className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4"
+                className="mt-2.5 grid grid-cols-2 gap-2 min-[390px]:grid-cols-3 sm:grid-cols-4"
               >
                 {slotsForActivePeriod.map((slot) => {
                   const isActive = serviceWindow === slot.value;
@@ -1003,7 +1096,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
           {/* 4. Host Contact Details */}
           <div className="mt-6 border-t border-stone-200 pt-6 dark:border-white/[0.08]">
             <span className="block text-xs font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
-              {customizableStations.length > 0 ? '4.' : '3.'} Host Details &amp; Notes
+              {customizableStations.length > 0 ? '4.' : '3.'} Your Details &amp; Notes
             </span>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1025,7 +1118,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                     setGuestName(e.target.value);
                     if (errorMsg) setErrorMsg('');
                   }}
-                  placeholder="Maria Santos"
+                  placeholder="Enter your full name"
                   className={inputClass}
                 />
               </div>
@@ -1057,27 +1150,6 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
 
             <div className="mt-3">
               <label
-                htmlFor="cat-email"
-                className="mb-1.5 block text-xs text-stone-700 dark:text-[#d2c4aa]"
-              >
-                Email Address (Optional — for copy of event summary)
-              </label>
-              <input
-                id="cat-email"
-                type="email"
-                maxLength={120}
-                value={guestEmail}
-                onChange={(e) => {
-                  setGuestEmail(e.target.value);
-                  if (errorMsg) setErrorMsg('');
-                }}
-                placeholder="maria@example.com"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="mt-3">
-              <label
                 htmlFor="cat-notes"
                 className="mb-1.5 block text-xs text-stone-700 dark:text-[#d2c4aa]"
               >
@@ -1089,7 +1161,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                 maxLength={300}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Motif colors, covered outdoor area setup, food allergies, or coordinator callback time"
+                placeholder="Add notes or special requests"
                 className={`${inputClass} resize-y`}
               />
               <p className="mt-1 text-right text-xs text-stone-500 tabular-nums dark:text-[#a1968a]">
@@ -1133,7 +1205,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
         {/* Right: Ticket / Event Summary / Lookup */}
         <aside
           ref={asideRef}
-          className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#9a6b16]/25 bg-white p-6 shadow-sm sm:p-7 lg:sticky lg:top-24 dark:border-[#cfa24a]/30 dark:bg-gradient-to-br dark:from-[#1f150d] dark:via-[#15100b] dark:to-[#0e0a07] dark:shadow-none"
+          className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-sm sm:p-7 lg:sticky lg:top-24 dark:border-[#cfa24a]/30 dark:bg-gradient-to-br dark:from-[#1f150d] dark:via-[#15100b] dark:to-[#0e0a07] dark:shadow-none"
         >
           {booking ? (
             <div className="flex h-full flex-col justify-between">
@@ -1237,7 +1309,7 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
               </div>
 
               <div className="mt-6 space-y-2.5 border-t border-stone-200 pt-5 dark:border-white/[0.08]">
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 gap-2.5 min-[375px]:grid-cols-2">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -1317,13 +1389,13 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
             <div className="flex h-full flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2 border-b border-stone-200 pb-4 dark:border-white/[0.08]">
-                  <div className="inline-flex rounded-xl border border-stone-200 bg-[#faf7f2] p-1 dark:border-white/10 dark:bg-black/40">
+                  <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-stone-200 bg-[#faf7f2] p-1 sm:inline-flex sm:w-auto dark:border-white/10 dark:bg-black/40">
                     <button
                       type="button"
                       onClick={() => setAsideMode('summary')}
-                      className={getSegmentedTabClass(asideMode === 'summary')}
+                      className={`${getSegmentedTabClass(asideMode === 'summary')} min-w-0 justify-center !px-2 text-[11px] min-[390px]:!px-3 min-[390px]:text-xs`}
                     >
-                      Event Summary
+                      <span className="truncate">Event Summary</span>
                     </button>
                     <button
                       type="button"
@@ -1331,9 +1403,9 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                         setAsideMode('lookup');
                         window.setTimeout(() => lookupCodeRef.current?.focus(), 40);
                       }}
-                      className={getSegmentedTabClass(asideMode === 'lookup')}
+                      className={`${getSegmentedTabClass(asideMode === 'lookup')} min-w-0 justify-center !px-2 text-[11px] min-[390px]:!px-3 min-[390px]:text-xs`}
                     >
-                      Check / Cancel
+                      <span className="truncate">Check / Cancel</span>
                     </button>
                   </div>
                 </div>
@@ -1517,9 +1589,9 @@ export const CateringBookingPanel = memo(function CateringBookingPanel({
                   </a>
                   <a
                     href={`mailto:${CATERING_CONTACT.email}`}
-                    className="inline-flex items-center gap-1.5 hover:underline"
+                    className="inline-flex min-w-0 items-center gap-1.5 break-all hover:underline"
                   >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{CATERING_CONTACT.email}</span>
                   </a>
                 </div>

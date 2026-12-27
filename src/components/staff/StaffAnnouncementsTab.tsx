@@ -94,7 +94,7 @@ export function StaffAnnouncementsTab({
               setShowComposer((prev) => !prev);
               setFormError('');
             }}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700 sm:w-auto"
           >
             {showComposer ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
             <span>{showComposer ? 'Close Composer' : 'Post Announcement'}</span>
@@ -106,7 +106,7 @@ export function StaffAnnouncementsTab({
         <form
           noValidate
           onSubmit={handleSubmit}
-          className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
@@ -140,7 +140,7 @@ export function StaffAnnouncementsTab({
               setBody(e.target.value);
               if (formError) setFormError('');
             }}
-            placeholder="Write shift update or team instructions…"
+            placeholder="Add announcement message"
             className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100"
           />
 
@@ -209,10 +209,10 @@ export function StaffAnnouncementsTab({
                         })}
                       </span>
                     </div>
-                    <h4 className="mt-2 text-sm font-bold text-slate-900 dark:text-white">
+                    <h4 className="mt-2 break-words text-sm font-bold text-slate-900 dark:text-white">
                       {item.title}
                     </h4>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 break-words text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                       {item.body}
                     </p>
                     <p className="mt-2 text-[11px] text-slate-400 capitalize">

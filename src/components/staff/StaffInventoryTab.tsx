@@ -171,7 +171,7 @@ export function StaffInventoryTab({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Tracked SKUs</span>
@@ -226,8 +226,8 @@ export function StaffInventoryTab({
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="relative min-w-[220px] flex-1">
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative min-w-0 w-full lg:flex-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
@@ -236,17 +236,17 @@ export function StaffInventoryTab({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search SKU, ingredient, or supplier…"
+              placeholder="Search inventory"
               className={`${inputClass} pl-9`}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <select
               aria-label="Filter by stock status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'healthy' | 'low' | 'out')}
-              className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
+              className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 outline-none sm:w-auto dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
             >
               <option value="all">All Stock Levels</option>
               <option value="low">Low Stock</option>
@@ -258,7 +258,7 @@ export function StaffInventoryTab({
               aria-label="Filter by inventory category"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
+              className="min-h-[38px] w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 outline-none sm:w-auto dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200"
             >
               <option value="all">All Categories</option>
               {categories.map((cat) => (
@@ -275,7 +275,7 @@ export function StaffInventoryTab({
                 exportInventoryCsv(filtered);
                 onExported?.(filtered.length);
               }}
-              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Download className="h-3.5 w-3.5" /> Export CSV
             </button>
@@ -287,7 +287,7 @@ export function StaffInventoryTab({
                   setShowAddForm((prev) => !prev);
                   setFormError('');
                 }}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700 sm:w-auto"
               >
                 {showAddForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 <span>{showAddForm ? 'Close' : 'Add SKU'}</span>
@@ -306,7 +306,7 @@ export function StaffInventoryTab({
               type="text"
               value={sku}
               onChange={(e) => setSku(e.target.value)}
-              placeholder="SKU (e.g. MT-005)"
+              placeholder="SKU"
               maxLength={24}
               className={inputClass}
             />
@@ -384,7 +384,119 @@ export function StaffInventoryTab({
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="space-y-3 md:hidden">
+        {filtered.map((item) => {
+          const isBusy = busyItemId === item.id;
+          return (
+            <article
+              key={item.id}
+              className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      {item.sku}
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {item.category}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold break-words text-slate-900 dark:text-white">
+                    {item.name}
+                  </p>
+                </div>
+                <div className="shrink-0">{statusBadge(item)}</div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <p className="font-bold text-slate-900 tabular-nums dark:text-white">
+                    {item.stockQty} {item.unit}
+                  </p>
+                  <p className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+                    Reorder at {item.reorderLevel} {item.unit}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-slate-900 tabular-nums dark:text-white">
+                    {formatPeso(item.unitCost)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {item.supplier}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                  By {item.updatedBy}
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={isBusy || item.stockQty <= 0}
+                    onClick={() => void handleDelta(item.id, -1)}
+                    aria-label={`Decrease ${item.name} stock by 1`}
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleDelta(item.id, 1)}
+                    aria-label={`Increase ${item.name} stock by 1`}
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleDelta(item.id, 5)}
+                    className="inline-flex h-8 cursor-pointer items-center rounded-md border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+                  >
+                    +5
+                  </button>
+
+                  {canManageCatalog &&
+                    (confirmDeleteId === item.id ? (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={async () => {
+                          setBusyItemId(item.id);
+                          try {
+                            const ok = await onDeleteItem(item.id);
+                            if (ok) setConfirmDeleteId(null);
+                          } finally {
+                            setBusyItemId(null);
+                          }
+                        }}
+                        className="inline-flex h-8 cursor-pointer items-center rounded-md bg-rose-600 px-2.5 text-xs font-semibold text-white"
+                      >
+                        Confirm
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        aria-label={`Delete ${item.name}`}
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:text-slate-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    ))}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs md:block dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>

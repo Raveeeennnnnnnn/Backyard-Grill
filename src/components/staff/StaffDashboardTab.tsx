@@ -194,7 +194,7 @@ export function StaffDashboardTab({
   return (
     <div className="space-y-5">
       {/* Top Operational Header Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:p-5 dark:border-slate-800 dark:bg-slate-900">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span className="font-semibold text-indigo-600 dark:text-indigo-400">
@@ -259,7 +259,7 @@ export function StaffDashboardTab({
       </div>
 
       {/* 4 Primary KPI Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
         <button
           type="button"
           onClick={() => onNavigateTab('sales')}
@@ -368,37 +368,39 @@ export function StaffDashboardTab({
             )}
           </div>
 
-          <div className="mt-5 grid grid-cols-7 items-end gap-2 border-b border-slate-200 pt-4 pb-2 dark:border-slate-800">
-            {weeklyRevenue.rows.map((row) => {
-              const heightPct = Math.max(6, Math.round((row.revenue / weeklyRevenue.maxRevenue) * 100));
-              const isToday = row.date === todayIso;
-              return (
-                <div key={row.date} className="flex flex-col items-center gap-2">
-                  <span className="text-[10px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
-                    {row.revenue > 0 ? formatPeso(row.revenue) : '—'}
-                  </span>
-                  <div className="flex h-28 w-full max-w-[36px] items-end justify-center rounded bg-slate-100 p-0.5 dark:bg-slate-800">
-                    <div
-                      className={`w-full rounded-sm transition-all ${
+          <div className="mt-5 overflow-x-auto border-b border-slate-200 pt-4 pb-2 dark:border-slate-800">
+            <div className="grid min-w-[280px] grid-cols-7 items-end gap-1 min-[390px]:gap-1.5 sm:gap-2">
+              {weeklyRevenue.rows.map((row) => {
+                const heightPct = Math.max(6, Math.round((row.revenue / weeklyRevenue.maxRevenue) * 100));
+                const isToday = row.date === todayIso;
+                return (
+                  <div key={row.date} className="flex min-w-0 flex-col items-center gap-2">
+                    <span className="max-w-full truncate text-[9px] font-medium text-slate-500 tabular-nums min-[390px]:text-[10px] dark:text-slate-400">
+                      {row.revenue > 0 ? formatPeso(row.revenue) : '—'}
+                    </span>
+                    <div className="flex h-28 w-full max-w-[36px] items-end justify-center rounded bg-slate-100 p-0.5 dark:bg-slate-800">
+                      <div
+                        className={`w-full rounded-sm transition-all ${
+                          isToday
+                            ? 'bg-indigo-600 dark:bg-indigo-500'
+                            : 'bg-slate-400 dark:bg-slate-600'
+                        }`}
+                        style={{height: `${row.revenue > 0 ? heightPct : 4}%`}}
+                      />
+                    </div>
+                    <span
+                      className={`text-[10px] tabular-nums sm:text-[11px] ${
                         isToday
-                          ? 'bg-indigo-600 dark:bg-indigo-500'
-                          : 'bg-slate-400 dark:bg-slate-600'
+                          ? 'font-bold text-indigo-600 dark:text-indigo-400'
+                          : 'text-slate-500 dark:text-slate-400'
                       }`}
-                      style={{height: `${row.revenue > 0 ? heightPct : 4}%`}}
-                    />
+                    >
+                      {row.shortDay}
+                    </span>
                   </div>
-                  <span
-                    className={`text-[11px] tabular-nums ${
-                      isToday
-                        ? 'font-bold text-indigo-600 dark:text-indigo-400'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    {row.shortDay}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -462,7 +464,7 @@ export function StaffDashboardTab({
       </div>
 
       {/* Announcements, Upcoming Reservations, Recent Activity */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
         <div className={`${cardClass} lg:col-span-4`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -551,7 +553,7 @@ export function StaffDashboardTab({
           )}
         </div>
 
-        <div className={`${cardClass} lg:col-span-4`}>
+        <div className={`${cardClass} md:col-span-2 lg:col-span-4`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />

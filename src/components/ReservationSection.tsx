@@ -185,6 +185,7 @@ export const ReservationSection = memo(function ReservationSection() {
         controller.signal,
       )
         .then((latest) => {
+          if (controller.signal.aborted) return;
           if (!latest) {
             setBooking((current) => {
               if (
@@ -676,7 +677,7 @@ export const ReservationSection = memo(function ReservationSection() {
       id="reserve"
       className="scroll-mt-20 border-t border-stone-200 bg-[#f6f1e7] dark:border-white/[0.06] dark:bg-[#0d0a08]"
     >
-      <div className="mx-auto max-w-[1144px] px-5 py-16 sm:px-6 lg:py-20">
+      <div className="site-container py-14 sm:py-16 lg:py-20">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.26em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
@@ -715,11 +716,11 @@ export const ReservationSection = memo(function ReservationSection() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] 2xl:gap-10">
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-5 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+            className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -774,7 +775,7 @@ export const ReservationSection = memo(function ReservationSection() {
                     }
                   }}
                   aria-label="Choose a custom reservation date"
-                  className={`${inputClass} max-w-[220px] tabular-nums`}
+                  className={`${inputClass} max-w-full min-[360px]:max-w-[220px] tabular-nums`}
                 />
               </div>
             </div>
@@ -837,7 +838,7 @@ export const ReservationSection = memo(function ReservationSection() {
               ) : isLoadingAvailability && !hasLoadedSelectedDate ? (
                 <div className="mt-3.5" aria-busy="true" aria-live="polite">
                   <span className="sr-only">Loading available dining times…</span>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 min-[390px]:grid-cols-3 sm:grid-cols-4">
                     {Array.from({length: 6}, (_, idx) => (
                       <div
                         key={idx}
@@ -943,7 +944,7 @@ export const ReservationSection = memo(function ReservationSection() {
                   <div
                     role="tablist"
                     aria-label="Dining time period"
-                    className="mt-3 grid grid-cols-4 gap-1 rounded-xl border border-stone-200/90 bg-[#faf7f2] p-1 dark:border-white/10 dark:bg-black/40"
+                    className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border border-[#9a6b16]/25 bg-[#faf7f2] p-1.5 min-[414px]:grid-cols-4 dark:border-[#cfa24a]/25 dark:bg-black/45"
                   >
                     {periodTabs.map((tab) => {
                       const isTabActive = activePeriod === tab.id;
@@ -955,9 +956,11 @@ export const ReservationSection = memo(function ReservationSection() {
                           role="tab"
                           aria-selected={isTabActive}
                           onClick={() => setActivePeriod(tab.id)}
-                          className={`${getSegmentedTabClass(isTabActive)} flex-col !gap-0.5 !px-1.5 !py-1.5 text-center ${
-                            isTabEmpty && !isTabActive ? 'opacity-55' : ''
-                          }`}
+                          className={`${getSegmentedTabClass(isTabActive)} min-w-0 flex-col !gap-0.5 border !px-1.5 !py-1.5 text-center ${
+                            isTabActive
+                              ? 'border-[#7c530e]/35 dark:border-[#f5dc99]/40'
+                              : 'border-stone-200/90 bg-white/85 hover:border-[#9a6b16]/45 dark:border-[#cfa24a]/20 dark:bg-[#16110d] dark:hover:border-[#cfa24a]/45'
+                          } ${isTabEmpty && !isTabActive ? 'opacity-55' : ''}`}
                         >
                           <span className="text-[11px] leading-tight font-semibold sm:text-xs">
                             {tab.label}
@@ -973,7 +976,7 @@ export const ReservationSection = memo(function ReservationSection() {
                   <div
                     role="radiogroup"
                     aria-label="Dining time"
-                    className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4"
+                    className="mt-2.5 grid grid-cols-2 gap-2 min-[390px]:grid-cols-3 sm:grid-cols-4"
                   >
                     {slotsForActivePeriod.map((slot) => {
                       const styleMeta = TIME_SLOT_STYLES[slot.status];
@@ -1043,7 +1046,7 @@ export const ReservationSection = memo(function ReservationSection() {
                 </span>
               </div>
 
-              <div className="mt-3 grid grid-cols-5 gap-2">
+              <div className="mt-3 grid grid-cols-4 gap-2 min-[390px]:grid-cols-5">
                 {QUICK_PARTY_SIZES.map((size) => {
                   const isActive = !isGroupMode && partySize === size;
                   return (
@@ -1062,7 +1065,7 @@ export const ReservationSection = memo(function ReservationSection() {
                   type="button"
                   onClick={handleEnableGroupMode}
                   aria-pressed={isGroupMode}
-                  className={`${getSelectionButtonClass({active: isGroupMode})} col-span-2 w-full !px-2 text-xs whitespace-nowrap sm:text-sm`}
+                  className={`${getSelectionButtonClass({active: isGroupMode})} col-span-4 w-full !px-2 text-xs whitespace-nowrap min-[390px]:col-span-2 sm:text-sm`}
                 >
                   9+ Group
                 </button>
@@ -1144,7 +1147,7 @@ export const ReservationSection = memo(function ReservationSection() {
               </span>
 
               <div
-                className="mt-3 grid grid-cols-3 gap-2"
+                className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3"
                 role="radiogroup"
                 aria-label="Seating preference"
               >
@@ -1157,7 +1160,7 @@ export const ReservationSection = memo(function ReservationSection() {
                       role="radio"
                       aria-checked={isActive}
                       onClick={() => setSeating(option)}
-                      className={`${getSelectionButtonClass({active: isActive, size: 'sm'})} w-full !px-2 text-[11px] whitespace-nowrap sm:!px-3.5 sm:text-xs`}
+                      className={`${getSelectionButtonClass({active: isActive, size: 'sm'})} w-full !px-2 text-xs whitespace-nowrap sm:!px-3.5`}
                     >
                       {option === 'Any' ? 'Any seating' : option}
                     </button>
@@ -1180,7 +1183,7 @@ export const ReservationSection = memo(function ReservationSection() {
                       setGuestName(e.target.value);
                       if (errorMsg) setErrorMsg('');
                     }}
-                    placeholder="Juan Dela Cruz"
+                    placeholder="Enter your full name"
                     className={inputClass}
                   />
                 </div>
@@ -1216,7 +1219,7 @@ export const ReservationSection = memo(function ReservationSection() {
                   maxLength={240}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Birthday celebration, high chair, or platter notes"
+                  placeholder="Birthday, high chair, or allergies"
                   className={`${inputClass} resize-y`}
                 />
                 <p className="mt-1 text-right text-xs text-stone-500 tabular-nums dark:text-[#a1968a]">
@@ -1259,7 +1262,7 @@ export const ReservationSection = memo(function ReservationSection() {
             </p>
           </form>
 
-          <aside className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#9a6b16]/25 bg-white p-6 shadow-sm sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-br dark:from-[#1f150d] dark:via-[#15100b] dark:to-[#0e0a07] dark:shadow-none">
+          <aside className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-sm sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-br dark:from-[#1f150d] dark:via-[#15100b] dark:to-[#0e0a07] dark:shadow-none">
             {booking ? (
               <div className="flex h-full flex-col justify-between">
                 <div>
@@ -1355,7 +1358,7 @@ export const ReservationSection = memo(function ReservationSection() {
                         <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
                           Add to Calendar
                         </p>
-                        <div className="mt-2 grid grid-cols-2 gap-2">
+                        <div className="mt-2 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                           <ButtonLink
                             href={buildGoogleCalendarUrl(booking.reservation)}
                             target="_blank"
@@ -1496,9 +1499,9 @@ export const ReservationSection = memo(function ReservationSection() {
                       role="tab"
                       aria-selected={asideMode === 'summary'}
                       onClick={() => setAsideMode('summary')}
-                      className={`${getSegmentedTabClass(asideMode === 'summary')} w-full justify-center`}
+                      className={`${getSegmentedTabClass(asideMode === 'summary')} w-full min-w-0 justify-center !px-2 text-[11px] min-[390px]:!px-3 min-[390px]:text-xs`}
                     >
-                      Booking Summary
+                      <span className="truncate">Booking Summary</span>
                     </button>
                     <button
                       type="button"
@@ -1508,9 +1511,9 @@ export const ReservationSection = memo(function ReservationSection() {
                         setAsideMode('lookup');
                         setLookupError('');
                       }}
-                      className={`${getSegmentedTabClass(asideMode === 'lookup')} w-full justify-center`}
+                      className={`${getSegmentedTabClass(asideMode === 'lookup')} w-full min-w-0 justify-center !px-2 text-[11px] min-[390px]:!px-3 min-[390px]:text-xs`}
                     >
-                      Check / Cancel
+                      <span className="truncate">Check / Cancel</span>
                     </button>
                   </div>
 

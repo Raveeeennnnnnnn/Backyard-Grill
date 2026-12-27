@@ -61,10 +61,10 @@ const SUCCESS_FEEDBACK_OVERRIDE =
   '!border-emerald-600/45 !bg-emerald-50 !bg-none !text-emerald-800 !shadow-[0_2px_10px_-2px_rgba(5,150,105,0.22)] dark:!border-emerald-400/45 dark:!bg-emerald-950/50 dark:!text-emerald-200';
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: 'min-h-[34px] rounded-lg px-3 py-1.5 text-xs gap-1.5',
-  sm: 'min-h-[38px] rounded-lg px-3.5 py-2 text-xs gap-1.5',
-  md: 'min-h-[44px] rounded-xl px-5 py-2.5 text-sm gap-2',
-  lg: 'min-h-[48px] rounded-xl px-6 py-3 text-sm gap-2.5',
+  xs: 'min-h-[36px] sm:min-h-[34px] rounded-lg px-2.5 sm:px-3 py-1.5 text-xs gap-1.5',
+  sm: 'min-h-[40px] sm:min-h-[38px] rounded-lg px-3 sm:px-3.5 py-2 text-xs gap-1.5',
+  md: 'min-h-[44px] rounded-xl px-4 sm:px-5 py-2.5 text-sm gap-2',
+  lg: 'min-h-[48px] rounded-xl px-5 sm:px-6 py-3 text-sm gap-2.5',
 };
 
 function useRipple(enabled: boolean) {
@@ -156,6 +156,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   enableRipple?: boolean;
+  wrap?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -171,6 +172,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     leftIcon,
     rightIcon,
     enableRipple = true,
+    wrap,
     disabled,
     type = 'button',
     className,
@@ -198,6 +200,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       : align === 'start'
         ? 'justify-start'
         : 'justify-center';
+  const allowWrap = wrap ?? fullWidth;
 
   return (
     <button
@@ -210,6 +213,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         !customPos && 'relative disabled:translate-y-0',
         'overflow-hidden',
         BASE_INTERACTIVE,
+        allowWrap && 'max-sm:whitespace-normal max-sm:text-center max-sm:leading-snug',
+        wrap && 'whitespace-normal text-center leading-snug',
         VARIANT_CLASSES[variant],
         isSuccess && SUCCESS_FEEDBACK_OVERRIDE,
         SIZE_CLASSES[size],
@@ -225,7 +230,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
       <span
         className={cn(
-          'relative z-10 inline-flex items-center gap-[inherit]',
+          'relative z-10 inline-flex min-w-0 max-w-full items-center gap-[inherit]',
           align === 'center' ? 'justify-center' : cn('w-full', alignClass),
         )}
       >
@@ -243,6 +248,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
         <span
           className={cn(
+            'min-w-0',
             align !== 'center' && cn('flex flex-1 items-center gap-[inherit]', alignClass),
           )}
         >
@@ -266,6 +272,7 @@ export interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   enableRipple?: boolean;
+  wrap?: boolean;
 }
 
 export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(function ButtonLink(
@@ -276,6 +283,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
     leftIcon,
     rightIcon,
     enableRipple = true,
+    wrap,
     className,
     children,
     onClick,
@@ -291,6 +299,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
   };
 
   const customPos = hasCustomPosition(className);
+  const allowWrap = wrap ?? fullWidth;
 
   return (
     <a
@@ -300,6 +309,8 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
         !customPos && 'relative',
         'overflow-hidden',
         BASE_INTERACTIVE,
+        allowWrap && 'max-sm:whitespace-normal max-sm:text-center max-sm:leading-snug',
+        wrap && 'whitespace-normal text-center leading-snug',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         fullWidth && 'w-full',
@@ -310,13 +321,13 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
       {variant === 'primary' && <PrimarySheen />}
       <RippleLayer ripples={ripples} lightTint={variant === 'primary' || variant === 'danger' || variant === 'success'} />
 
-      <span className="relative z-10 inline-flex items-center justify-center gap-[inherit]">
+      <span className="relative z-10 inline-flex min-w-0 max-w-full items-center justify-center gap-[inherit]">
         {leftIcon && (
           <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:scale-105">
             {leftIcon}
           </span>
         )}
-        <span>{children}</span>
+        <span className="min-w-0">{children}</span>
         {rightIcon && (
           <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:translate-x-0.5">
             {rightIcon}
@@ -331,7 +342,7 @@ export type IconButtonVariant = 'secondary' | 'outline' | 'ghost' | 'danger' | '
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
 const ICON_SIZE_CLASSES: Record<IconButtonSize, string> = {
-  sm: 'h-8 w-8 rounded-lg',
+  sm: 'h-9 w-9 sm:h-8 sm:w-8 rounded-lg',
   md: 'h-10 w-10 rounded-lg',
   lg: 'h-11 w-11 rounded-xl',
 };
@@ -466,7 +477,7 @@ export function getSelectionButtonClass({
 }) {
   return cn(
     'btn-interactive relative inline-flex cursor-pointer select-none items-center justify-center rounded-xl border font-medium transition-[transform,color,background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] dark:focus-visible:outline-[#cfa24a]',
-    size === 'sm' ? 'min-h-[38px] px-3.5 py-1.5 text-xs' : 'min-h-[44px] px-3.5 py-2 text-xs',
+    size === 'sm' ? 'min-h-[40px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-xs' : 'min-h-[44px] px-3 sm:px-3.5 py-2 text-xs',
     disabled
       ? 'cursor-not-allowed border-stone-200 bg-stone-100/80 text-stone-400 line-through opacity-75 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-[#6d6458]'
       : active
@@ -477,7 +488,7 @@ export function getSelectionButtonClass({
 
 export function getSegmentedTabClass(active: boolean) {
   return cn(
-    'btn-interactive inline-flex min-h-[32px] cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium whitespace-nowrap transition-[transform,color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] dark:focus-visible:outline-[#cfa24a] active:scale-[0.97]',
+    'btn-interactive inline-flex min-h-[36px] sm:min-h-[32px] cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1 text-xs font-medium whitespace-nowrap transition-[transform,color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] dark:focus-visible:outline-[#cfa24a] active:scale-[0.97]',
     active
       ? 'bg-gradient-to-b from-[#a8751a] to-[#875c10] font-semibold text-white shadow-[0_2px_8px_-2px_rgba(130,88,14,0.5)] dark:from-[#f3d88d] dark:to-[#c99535] dark:text-[#1a1209] dark:shadow-[0_2px_10px_-2px_rgba(207,162,74,0.4)]'
       : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900 dark:text-[#a1968a] dark:hover:bg-white/[0.06] dark:hover:text-[#f8edd2]',

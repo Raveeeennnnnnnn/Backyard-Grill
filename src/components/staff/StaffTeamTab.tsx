@@ -155,7 +155,7 @@ export function StaffTeamTab({
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
-            <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <Users className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <span className="tabular-nums">
               {approvedAccounts.length} approved · {pendingAccounts.length} pending registrations ·{' '}
               {pendingResets.length} reset requests
@@ -169,7 +169,7 @@ export function StaffTeamTab({
               setShowTeamConfirmPassword(false);
               setFormError('');
             }}
-            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 sm:w-auto"
           >
             {showAddForm ? (
               <>
@@ -190,7 +190,7 @@ export function StaffTeamTab({
         <form
           noValidate
           onSubmit={handleAddSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+          className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900"
         >
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Create approved account
@@ -204,7 +204,7 @@ export function StaffTeamTab({
                 setTeamName(e.target.value);
                 if (formError) setFormError('');
               }}
-              placeholder="Full Name"
+              placeholder="Enter full name"
               maxLength={60}
               aria-label="Staff full name"
               className={inputClass}
@@ -217,7 +217,7 @@ export function StaffTeamTab({
                 setTeamUsername(e.target.value);
                 if (formError) setFormError('');
               }}
-              placeholder="Username (e.g. juan.cruz)"
+              placeholder="Enter username"
               maxLength={32}
               aria-label="Staff Username"
               className={inputClass}
@@ -461,12 +461,12 @@ export function StaffTeamTab({
               return (
                 <div key={acc.id} className="p-4 text-xs">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="break-words font-semibold text-slate-900 dark:text-slate-100">
                           {acc.name}
                         </span>
-                        <span className="font-mono text-slate-500 dark:text-slate-400">
+                        <span className="break-all font-mono text-slate-500 dark:text-slate-400">
                           @{acc.username}
                         </span>
                         <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
@@ -620,7 +620,7 @@ export function StaffTeamTab({
                           <button
                             type="submit"
                             disabled={busyDirectResetId === acc.id}
-                            className="min-h-[38px] cursor-pointer rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                            className="min-h-[38px] flex-1 cursor-pointer rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 sm:flex-none"
                           >
                             {busyDirectResetId === acc.id ? 'Saving…' : 'Set password'}
                           </button>
@@ -633,7 +633,7 @@ export function StaffTeamTab({
                               setShowDirectResetPassword(false);
                               setDirectResetError('');
                             }}
-                            className="min-h-[38px] cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                            className="min-h-[38px] flex-1 cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 sm:flex-none dark:border-slate-700 dark:text-slate-300"
                           >
                             Cancel
                           </button>

@@ -51,6 +51,15 @@ export const Header = memo(function Header({
   }, []);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
+  useEffect(() => {
     let rafId: number | null = null;
 
     const updateActiveFromScroll = () => {
@@ -193,7 +202,7 @@ export const Header = memo(function Header({
 
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-[#faf7f2]/[0.98] dark:border-white/[0.08] dark:bg-[#0b0908]/[0.98]">
-      <div className="mx-auto flex h-16 max-w-[1144px] items-center justify-between gap-1.5 px-2.5 min-[390px]:px-3 sm:gap-4 sm:px-6 lg:gap-6">
+      <div className="site-container flex h-16 items-center justify-between gap-1.5 sm:gap-4 lg:gap-6">
         <a
           href="/"
           onClick={(e) => handleNavClick(e, '/', 'home')}
@@ -204,17 +213,20 @@ export const Header = memo(function Header({
             src="/images/logo.png"
             alt="Backyard Grill"
             referrerPolicy="no-referrer"
-            className="h-6 w-auto object-contain drop-shadow-[0_1px_2px_rgba(26,18,9,0.28)] min-[390px]:h-7 sm:h-10 dark:drop-shadow-none"
+            className="h-6 w-auto object-contain drop-shadow-[0_1px_2px_rgba(26,18,9,0.28)] min-[390px]:h-7 sm:h-9 lg:h-10 dark:drop-shadow-none"
           />
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-2 text-[13.5px] font-medium tracking-[0.01em] lg:flex xl:gap-5">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-1 text-[13px] font-medium tracking-[0.01em] md:flex lg:gap-2.5 lg:text-[13.5px] xl:gap-5"
+        >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href, link.sectionId)}
-              className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#cfa24a] xl:px-3 ${
+              className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#cfa24a] lg:px-2.5 xl:px-3 ${
                 activeHref === link.href
                   ? 'bg-[#9a6b16]/12 font-semibold text-[#7c530e] shadow-[inset_0_-2px_0_#9a6b16] dark:bg-[#cfa24a]/15 dark:text-[#e2bd72] dark:shadow-[inset_0_-2px_0_#cfa24a]'
                     : 'text-stone-600 hover:text-[#7c530e] dark:text-[#b5aa9c] dark:hover:text-[#e2bd72]'
@@ -234,7 +246,7 @@ export const Header = memo(function Header({
               onOpenTray();
             }}
             aria-label={`Open order tray${trayCount > 0 ? `, ${trayCount} items` : ''}`}
-            className={`relative !px-2 min-[390px]:!px-2.5 sm:!px-3 ${
+            className={`relative !min-h-[38px] !px-2 min-[390px]:!px-2.5 sm:!px-3 ${
               trayCount > 0 || hasActiveOrder ? '!gap-1 sm:!gap-1.5' : '!gap-0 sm:!gap-1.5'
             }`}
             leftIcon={
@@ -262,7 +274,7 @@ export const Header = memo(function Header({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="!gap-0 !px-2 min-[390px]:!px-2.5 sm:!gap-1.5 sm:!px-3"
+            className="!min-h-[38px] !gap-0 !px-2 min-[390px]:!px-2.5 sm:!gap-1.5 sm:!px-3"
             leftIcon={
               theme === 'dark' ? (
                 <Sun className="h-3.5 w-3.5 text-[#cfa24a]" aria-hidden="true" />
@@ -280,7 +292,7 @@ export const Header = memo(function Header({
             onClick={() => setMobileOpen((open) => !open)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="h-9 w-9 min-[390px]:h-[38px] min-[390px]:w-[38px] sm:h-10 sm:w-10 lg:hidden"
+            className="h-9 w-9 min-[390px]:h-[38px] min-[390px]:w-[38px] sm:h-10 sm:w-10 md:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </IconButton>
@@ -290,7 +302,7 @@ export const Header = memo(function Header({
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-stone-200 bg-[#faf7f2] px-4 py-2.5 sm:px-6 lg:hidden dark:border-white/[0.08] dark:bg-[#0b0908]"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-stone-200 bg-[#faf7f2] px-4 py-2.5 sm:px-6 md:hidden dark:border-white/[0.08] dark:bg-[#0b0908]"
         >
           <div className="flex flex-col gap-1 text-sm font-medium">
             {NAV_LINKS.map((link) => {

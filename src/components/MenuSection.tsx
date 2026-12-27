@@ -152,7 +152,7 @@ export const MenuSection = memo(function MenuSection({
   return (
     <section
       id="menu"
-      className="mx-auto max-w-[1144px] scroll-mt-20 px-5 pt-20 pb-8 sm:px-6"
+      className="site-container scroll-mt-20 pt-14 pb-8 sm:pt-20 sm:pb-10"
     >
       <div className="mb-8">
         <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.26em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
@@ -184,7 +184,7 @@ export const MenuSection = memo(function MenuSection({
             setSearchTerm(e.target.value);
             if (activeCategory) onChangeCategory('');
           }}
-          placeholder="Search dishes, flavors, or categories…"
+          placeholder="Search menu"
           className="min-h-[48px] w-full rounded-xl border border-stone-300 bg-white py-3 pr-12 pl-11 text-[15px] text-stone-900 placeholder:text-stone-400 focus:border-[#9a6b16] focus:ring-2 focus:ring-[#9a6b16]/20 focus:outline-none dark:border-white/15 dark:bg-[#15110e] dark:text-[#efe7d8] dark:placeholder:text-[#8d826f] dark:focus:border-[#cfa24a] dark:focus:ring-[#cfa24a]/20"
         />
         {searchTerm && (
@@ -293,7 +293,7 @@ export const MenuSection = memo(function MenuSection({
                   if (isFilteredView || !cat.items.some((item) => item.image)) return null;
                   const swipeTargets = activeCategory ? cat.items : allVisibleDishes;
                   return (
-                    <div className="no-scrollbar -mx-5 mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 dark:pb-6">
+                    <div className="no-scrollbar -mx-[clamp(0.875rem,3.2vw,2rem)] mt-5 mb-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(0.875rem,3.2vw,2rem)] pb-1 sm:mx-0 sm:px-0 dark:pb-6">
                       {cat.items
                         .filter((dish) => Boolean(dish.image))
                         .map((dish) => {
@@ -308,7 +308,7 @@ export const MenuSection = memo(function MenuSection({
                               onInspectDish?.(dish, swipeTargets);
                             }}
                             aria-label={`View details for ${dish.name}, ${dish.priceDisplay}`}
-                            className={`relative block ${strip.aspectClass} w-[72%] max-w-[340px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#9a6b16]/55 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] sm:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:hover:border-[#cfa24a]/65 dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]`}
+                            className={`relative block ${strip.aspectClass} w-[76%] max-w-[310px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-2xl border border-[#9a6b16]/25 bg-[#faf7f2] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#9a6b16]/55 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] min-[414px]:w-[68%] sm:w-[275px] md:w-[290px] lg:w-[300px] dark:border-[#cfa24a]/30 dark:bg-[#15110e] dark:hover:border-[#cfa24a]/65 dark:shadow-[0_6px_16px_rgba(0,0,0,0.45)]`}
                           >
                             <DishPosterImage
                               src={dish.image}
@@ -339,7 +339,7 @@ export const MenuSection = memo(function MenuSection({
                   );
                 })()}
 
-                <div className="mt-2 grid grid-cols-1 gap-x-10 md:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-x-6 md:grid-cols-2 xl:gap-x-10 2xl:grid-cols-3 2xl:gap-x-8">
                   {cat.items.map((item) => {
                     const isSelected = selectedDishId === item.id;
                     const isHighlighted = highlightedDishId === item.id || isSelected;
@@ -366,7 +366,7 @@ export const MenuSection = memo(function MenuSection({
                             openDishPopup();
                           }
                         }}
-                        className={`group flex h-full scroll-mt-40 cursor-pointer items-stretch gap-3.5 rounded-xl border px-3 py-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#cfa24a] sm:gap-4 sm:px-3.5 ${
+                        className={`group flex h-full scroll-mt-40 cursor-pointer items-stretch gap-3 rounded-xl border px-2 py-3.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#cfa24a] min-[390px]:gap-3.5 min-[390px]:px-3 sm:gap-4 sm:px-3.5 sm:py-4 ${
                           isHighlighted
                             ? 'border-[#9a6b16]/60 bg-[#9a6b16]/10 shadow-[inset_3px_0_0_#9a6b16] dark:border-[#cfa24a]/60 dark:bg-[#cfa24a]/15 dark:shadow-[inset_3px_0_0_#cfa24a]'
                             : 'border-transparent border-b-stone-200 hover:bg-stone-100/70 dark:border-b-white/[0.08] dark:hover:bg-white/[0.02]'
@@ -376,7 +376,7 @@ export const MenuSection = memo(function MenuSection({
                           <div
                             className={`relative ${
                               isFourFiveDishCategory(item.category) ? 'aspect-[4/5]' : 'aspect-[3/4]'
-                            } w-[84px] shrink-0 self-start overflow-hidden rounded-[10px] border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[94px] dark:border-[#cfa24a]/30 dark:bg-[#0b0908]`}
+                            } w-[72px] shrink-0 self-start overflow-hidden rounded-[10px] border border-[#9a6b16]/25 bg-[#faf7f2] min-[390px]:w-[84px] sm:w-[94px] dark:border-[#cfa24a]/30 dark:bg-[#0b0908]`}
                           >
                             <DishPosterImage
                               src={item.image}
@@ -471,7 +471,7 @@ export const MenuSection = memo(function MenuSection({
                                   if (!isSoldOut) openDishPopup();
                                 }}
                                 leftIcon={!isSoldOut ? <Plus className="h-3 w-3" aria-hidden="true" /> : undefined}
-                                className="min-h-[30px] px-2.5 text-[11px]"
+                                className="min-h-[34px] px-2.5 text-[11px] sm:min-h-[32px]"
                               >
                                 {isSoldOut
                                   ? 'Sold out'

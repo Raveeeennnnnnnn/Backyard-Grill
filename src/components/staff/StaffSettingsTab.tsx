@@ -246,7 +246,7 @@ export function StaffSettingsTab({
   };
 
   const cardClass =
-    'rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900';
+    'rounded-xl border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900';
   const inputClass =
     'min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400';
 
@@ -270,29 +270,29 @@ export function StaffSettingsTab({
           </div>
 
           <dl className="mt-4 divide-y divide-slate-100 border-y border-slate-100 text-xs dark:divide-slate-800 dark:border-slate-800">
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
               <dt className="text-slate-500 dark:text-slate-400">Display name</dt>
-              <dd className="font-semibold text-slate-900 dark:text-slate-100">
+              <dd className="min-w-0 break-words text-right font-semibold text-slate-900 dark:text-slate-100">
                 {currentStaff?.name ?? 'Backyard Grill Staff'}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
               <dt className="text-slate-500 dark:text-slate-400">Username</dt>
-              <dd className="font-mono text-slate-900 dark:text-slate-100">
+              <dd className="min-w-0 break-all text-right font-mono text-slate-900 dark:text-slate-100">
                 @{currentStaff?.username ?? 'staff'}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
               <dt className="text-slate-500 dark:text-slate-400">Access level</dt>
-              <dd className="inline-flex items-center gap-1.5 font-semibold text-indigo-600 dark:text-indigo-400">
-                <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+              <dd className="inline-flex min-w-0 items-center gap-1.5 text-right font-semibold text-indigo-600 dark:text-indigo-400">
+                <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{currentStaff ? ACCESS_LABELS[currentStaff.role] : 'Staff Member'}</span>
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
               <dt className="text-slate-500 dark:text-slate-400">Auto-expires</dt>
               <dd className="inline-flex items-center gap-1.5 font-mono text-slate-700 tabular-nums dark:text-slate-300">
-                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                 <span>{expiresFormatted}</span>
               </dd>
             </div>
@@ -416,7 +416,7 @@ export function StaffSettingsTab({
                     defaultReservationScope: e.target.value as ReservationScope,
                   })
                 }
-                className="min-h-[34px] rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                className="min-h-[34px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 sm:w-auto dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
               >
                 <option value="upcoming">Upcoming</option>
                 <option value="today">Today only</option>
@@ -515,7 +515,7 @@ export function StaffSettingsTab({
             </div>
 
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-col items-start gap-3.5 min-[390px]:flex-row min-[390px]:items-center">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700">
                   {gcashQrDataUrl ? (
                     <img

@@ -50,7 +50,7 @@ export function PWAInstallButton({warmTheme = false}: PWAInstallButtonProps) {
           }}
         >
           <div
-            className={`w-full max-w-sm rounded-2xl border p-5 shadow-2xl ${
+            className={`max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border p-4 shadow-2xl min-[390px]:p-5 ${
               warmTheme
                 ? 'border-[#9a6b16]/30 bg-white text-stone-900 dark:border-[#cfa24a]/35 dark:bg-[#17120e] dark:text-[#efe7d8]'
                 : 'border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
@@ -170,7 +170,7 @@ export function StaffOfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-lg"
+      className="fixed bottom-4 left-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-lg"
     >
       <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Offline Mode — Live server actions will resume when reconnected.</span>

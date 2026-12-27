@@ -218,33 +218,33 @@ export function StaffReservationsTab({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid w-full grid-cols-1 gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xs min-[375px]:grid-cols-2 sm:inline-flex sm:w-auto dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             onClick={() => setBookingView('tables')}
-            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`inline-flex min-h-[36px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors sm:px-3 ${
               bookingView === 'tables'
                 ? 'bg-indigo-600 font-semibold text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            <span>Dine-In Tables</span>
-            <span className="tabular-nums opacity-85">({reservations.length})</span>
+            <span className="truncate">Dine-In Tables</span>
+            <span className="shrink-0 tabular-nums opacity-85">({reservations.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setBookingView('catering')}
-            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`inline-flex min-h-[36px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors sm:px-3 ${
               bookingView === 'catering'
                 ? 'bg-indigo-600 font-semibold text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            <span>Catering Events</span>
-            <span className="tabular-nums opacity-85">({cateringReservations.length})</span>
+            <span className="truncate">Catering Events</span>
+            <span className="shrink-0 tabular-nums opacity-85">({cateringReservations.length})</span>
             {pendingCateringCount > 0 && (
               <span
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-none font-bold tabular-nums ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-none font-bold tabular-nums ${
                   bookingView === 'catering'
                     ? 'bg-amber-400 text-slate-950'
                     : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
@@ -285,7 +285,7 @@ export function StaffReservationsTab({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search catering code, host, package, or venue…"
+                placeholder="Search catering"
                 aria-label="Search catering bookings"
                 className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-9 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
               />
@@ -389,28 +389,28 @@ export function StaffReservationsTab({
                     </div>
 
                     <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-                      <div>
-                        <p className="text-slate-500 dark:text-slate-400">Host &amp; Contact</p>
-                        <p className="mt-0.5 font-semibold text-slate-900 dark:text-white">
+                      <div className="min-w-0">
+                        <p className="text-slate-500 dark:text-slate-400">Customer &amp; Contact</p>
+                        <p className="mt-0.5 break-words font-semibold text-slate-900 dark:text-white">
                           {cat.name}
                         </p>
-                        <p className="text-slate-600 tabular-nums dark:text-slate-300">
+                        <p className="break-all text-slate-600 tabular-nums dark:text-slate-300">
                           {cat.phone}
                           {cat.email ? ` · ${cat.email}` : ''}
                         </p>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-slate-500 dark:text-slate-400">Event Schedule</p>
                         <p className="mt-0.5 font-semibold text-slate-900 tabular-nums dark:text-white">
                           {formatReservationDate(cat.eventDate)}
                         </p>
-                        <p className="text-slate-600 tabular-nums dark:text-slate-300">
+                        <p className="break-words text-slate-600 tabular-nums dark:text-slate-300">
                           {cat.serviceWindow} · {cat.eventType}
                         </p>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-slate-500 dark:text-slate-400">Venue</p>
-                        <p className="mt-0.5 font-medium text-slate-900 dark:text-white">
+                        <p className="mt-0.5 break-words font-medium text-slate-900 dark:text-white">
                           {cat.venueAddress}
                         </p>
                       </div>
@@ -539,7 +539,7 @@ export function StaffReservationsTab({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search code, guest, phone, or notes…"
+              placeholder="Search reservations"
               aria-label="Search reservations"
               className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-9 pl-10 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-colors focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400"
             />
@@ -555,7 +555,7 @@ export function StaffReservationsTab({
             )}
           </div>
 
-          <div className="grid w-full grid-cols-4 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 lg:inline-flex lg:w-auto lg:shrink-0 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="grid w-full grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 min-[390px]:grid-cols-4 lg:inline-flex lg:w-auto lg:shrink-0 dark:border-slate-800 dark:bg-slate-950/60">
             {(
               [
                 ['upcoming', 'Upcoming'],
@@ -580,7 +580,7 @@ export function StaffReservationsTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:items-center">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-4 lg:flex lg:items-center">
           <div className="relative lg:w-40">
             <select
               aria-label="Filter by reservation status"

@@ -277,8 +277,8 @@ export function GCashPaymentCard({
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 px-4 py-3">
-                    <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-3 min-[390px]:px-4">
+                    <div className="min-w-0">
                       <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         Exact Amount to Send
                       </p>
@@ -306,7 +306,7 @@ export function GCashPaymentCard({
                   <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                     Launch GCash on Your Phone
                   </p>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-2.5">
                     <a
                       href={GCASH_ANDROID_INTENT_URI}
                       onClick={() => void copyValue('mobile', mobileDigits || gcash.mobileNumber)}
@@ -477,7 +477,7 @@ export function GCashPaymentCard({
   return (
     <div className="overflow-hidden rounded-2xl border border-[#007DFE]/25 bg-white shadow-sm dark:border-[#3b9bff]/30 dark:bg-[#0b1526]">
       {/* Branded GCash Express Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#007DFE] px-4 py-3.5 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-[#007DFE] px-3.5 py-3.5 text-white min-[390px]:px-4">
         <div className="flex items-center gap-3">
           <span
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#007DFE] shadow-xs"

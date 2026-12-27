@@ -10,6 +10,8 @@
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
     overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     background-color: #faf7f2;
     color: #1c1917;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
@@ -38,6 +40,15 @@
     background-color: #0b0908;
     color: #efe7d8;
   }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @media (pointer: coarse) and (max-width: 767px) {
@@ -46,6 +57,13 @@
   textarea {
     font-size: 16px !important;
   }
+}
+
+.site-container {
+  width: 100%;
+  max-width: clamp(1144px, 78vw, 1380px);
+  margin-inline: auto;
+  padding-inline: clamp(0.875rem, 3.2vw, 2rem);
 }
 
 .font-display {
@@ -69,15 +87,120 @@
 
 @keyframes ember-rise {
   0% {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(0.8);
     opacity: 0;
   }
   15% {
-    opacity: 0.75;
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.7;
   }
   100% {
-    transform: translate3d(28px, -78vh, 0);
+    transform: translate3d(28px, -78vh, 0) scale(0.35);
     opacity: 0;
+  }
+}
+
+@keyframes ember-rise-sway {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  48% {
+    transform: translate3d(-18px, -36vh, 0) scale(1);
+    opacity: 0.85;
+  }
+  78% {
+    transform: translate3d(22px, -62vh, 0) scale(0.55);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-8px, -84vh, 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes grill-drift {
+  0% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.075) translate3d(-1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(-0.4%, 0.5%, 0);
+  }
+}
+
+@keyframes firelight-flicker {
+  0% {
+    opacity: 0.52;
+    transform: scale(0.96) translate3d(0, 0, 0);
+  }
+  22% {
+    opacity: 0.78;
+    transform: scale(1.04) translate3d(-1%, -2%, 0);
+  }
+  45% {
+    opacity: 0.58;
+    transform: scale(0.98) translate3d(1.5%, 0.5%, 0);
+  }
+  68% {
+    opacity: 0.86;
+    transform: scale(1.06) translate3d(-0.5%, -1.5%, 0);
+  }
+  84% {
+    opacity: 0.62;
+    transform: scale(1.01) translate3d(1%, -0.5%, 0);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes smoke-drift {
+  0% {
+    transform: translate3d(0, 12%, 0) scale(0.85);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.42;
+  }
+  55% {
+    transform: translate3d(-14px, -22%, 0) scale(1.18);
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(20px, -62%, 0) scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes flame-lick {
+  0% {
+    transform: translate3d(0, 0, 0) scaleX(0.92) scaleY(0.86);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translate3d(-4px, -6px, 0) scaleX(1.06) scaleY(1.12);
+    opacity: 0.68;
+  }
+  58% {
+    transform: translate3d(3px, -2px, 0) scaleX(0.95) scaleY(0.92);
+    opacity: 0.42;
+  }
+  82% {
+    transform: translate3d(-2px, -9px, 0) scaleX(1.08) scaleY(1.18);
+    opacity: 0.74;
+  }
+  100% {
+    transform: translate3d(2px, -3px, 0) scaleX(0.96) scaleY(0.9);
+    opacity: 0.4;
   }
 }
 
@@ -86,7 +209,38 @@
   animation: ember-rise var(--ember-dur, 12s) linear var(--ember-delay, 0s) infinite;
 }
 
-.ember-paused .ember-particle {
+.ember-particle-sway {
+  will-change: transform, opacity;
+  animation: ember-rise-sway var(--ember-dur, 10s) ease-in-out var(--ember-delay, 0s) infinite;
+}
+
+.grill-drift {
+  will-change: transform;
+  animation: grill-drift 22s ease-in-out infinite alternate;
+}
+
+.firelight-glow {
+  will-change: transform, opacity;
+  animation: firelight-flicker var(--flicker-dur, 6.5s) ease-in-out var(--flicker-delay, 0s) infinite;
+}
+
+.smoke-wisp {
+  will-change: transform, opacity;
+  animation: smoke-drift var(--smoke-dur, 14s) ease-in-out var(--smoke-delay, 0s) infinite;
+}
+
+.flame-tongue {
+  will-change: transform, opacity;
+  transform-origin: center bottom;
+  animation: flame-lick var(--flame-dur, 3.2s) ease-in-out var(--flame-delay, 0s) infinite;
+}
+
+.ember-paused .ember-particle,
+.ember-paused .ember-particle-sway,
+.ember-paused .grill-drift,
+.ember-paused .firelight-glow,
+.ember-paused .smoke-wisp,
+.ember-paused .flame-tongue {
   animation-play-state: paused;
 }
 
@@ -124,8 +278,17 @@ html.nav-scrolling .review-card-block {
   html {
     scroll-behavior: auto;
   }
-  .ember-particle {
+  .ember-particle,
+  .ember-particle-sway,
+  .grill-drift,
+  .firelight-glow,
+  .smoke-wisp,
+  .flame-tongue {
     animation: none;
+  }
+  .ember-particle,
+  .ember-particle-sway,
+  .smoke-wisp {
     opacity: 0;
   }
   .btn-ripple-circle {

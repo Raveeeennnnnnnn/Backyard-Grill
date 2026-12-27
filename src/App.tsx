@@ -12,7 +12,7 @@ import {ReservationSection} from './components/ReservationSection';
 import {ToastContainer, type ToastMessage, type ToastType} from './components/ToastContainer';
 import {VisitFooter} from './components/VisitFooter';
 import type {StaffTab} from './components/staff/StaffDashboardTab';
-import {ALL_DISHES, MENU_CATEGORIES, type DishOption, type MenuItem} from './data/menu';
+import {MENU_CATEGORIES, type DishOption, type MenuItem} from './data/menu';
 import {
   applyProductOverridesToCategories,
   fetchPublicProductOverrides,
@@ -217,6 +217,7 @@ export default function App() {
 
   const refreshProductOverrides = useCallback((signal?: AbortSignal) => {
     void fetchPublicProductOverrides(signal).then((next) => {
+      if (signal?.aborted) return;
       setProductOverrides((prev) => {
         if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
         return next;
@@ -756,21 +757,21 @@ export default function App() {
       </main>
 
       {showFloatingTray && (
-        <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 sm:right-6 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 max-w-[calc(100vw-2rem)] sm:right-[max(1.5rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => setIsTrayOpen(true)}
-            className="btn-interactive inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#9a6b16]/40 bg-gradient-to-br from-[#f7de98] via-[#e3b44e] to-[#bf8a2c] px-4 py-3 text-xs font-bold text-[#1a1209] shadow-[0_12px_32px_rgba(26,18,9,0.3)] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] sm:px-5 sm:text-sm dark:border-[#cfa24a]/60 dark:shadow-[0_14px_36px_rgba(0,0,0,0.6)]"
+            className="btn-interactive inline-flex max-w-full cursor-pointer items-center gap-2 rounded-full border border-[#9a6b16]/40 bg-gradient-to-br from-[#f7de98] via-[#e3b44e] to-[#bf8a2c] px-3.5 py-2.5 text-xs font-bold text-[#1a1209] shadow-[0_12px_32px_rgba(26,18,9,0.3)] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] min-[375px]:gap-2.5 min-[375px]:px-4 min-[375px]:py-3 sm:px-5 sm:text-sm dark:border-[#cfa24a]/60 dark:shadow-[0_14px_36px_rgba(0,0,0,0.6)]"
           >
             <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
             {trayTotalCount > 0 ? (
-              <span className="tabular-nums">
+              <span className="truncate tabular-nums">
                 Tray · {trayTotalCount} {trayTotalCount === 1 ? 'item' : 'items'} ·{' '}
                 {formatPeso(traySubtotal)}
               </span>
             ) : (
               activeOrder && (
-                <span className="tabular-nums">
+                <span className="truncate tabular-nums">
                   {activeOrder.order.orderCode} ·{' '}
                   {ORDER_STATUS_META[activeOrder.order.status].shortLabel}
                 </span>

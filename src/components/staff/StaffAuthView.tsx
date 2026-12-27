@@ -324,12 +324,12 @@ export function StaffAuthView({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-md py-6 sm:py-10">
+      <div className="mx-auto max-w-md py-3 sm:py-10">
         <motion.div
           initial={{opacity: 0, y: 12}}
           animate={{opacity: 1, y: 0}}
           transition={{duration: 0.24, ease: EASE_OUT_EXPO}}
-          className="rounded-2xl border border-[#9a6b16]/25 bg-white p-6 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-8 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+          className="rounded-2xl border border-[#9a6b16]/25 bg-white p-4 shadow-[0_18px_48px_rgba(43,29,14,0.08)] min-[390px]:p-6 sm:p-8 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-stone-200 pb-4 dark:border-white/[0.08]">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -571,7 +571,7 @@ export function StaffAuthView({
                     setRegName(e.target.value);
                     clearError();
                   }}
-                  placeholder="Enter full name"
+                  placeholder="Enter your full name"
                   className={inputClass}
                 />
               </div>
@@ -593,7 +593,7 @@ export function StaffAuthView({
                     setRegUsername(e.target.value);
                     clearError();
                   }}
-                  placeholder="e.g. juan.cruz"
+                  placeholder="Enter username"
                   className={inputClass}
                 />
               </div>
@@ -848,7 +848,7 @@ export function StaffAuthView({
                 </p>
               )}
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => switchAuthMode('login')}

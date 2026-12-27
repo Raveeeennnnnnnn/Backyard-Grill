@@ -81,7 +81,7 @@ export function StaffAttendanceTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -149,43 +149,20 @@ export function StaffAttendanceTab({
             No attendance logs recorded yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[660px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
-                  <th className="px-4 py-3 font-medium">Staff Member</th>
-                  <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Clock In / Out</th>
-                  <th className="px-4 py-3 font-medium">Duration</th>
-                  <th className="px-4 py-3 font-medium">Notes</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  {isManagerOrAdmin && <th className="px-4 py-3 text-right font-medium">Adjust</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {attendance.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900 dark:text-white">
+          <>
+            <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-800">
+              {attendance.map((rec) => (
+                <article key={rec.id} className="space-y-2.5 p-3.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold break-words text-slate-900 dark:text-white">
                         {rec.staffName}
                       </p>
                       <p className="text-[11px] text-slate-500 capitalize dark:text-slate-400">
                         @{rec.staffUsername} · {rec.staffRole}
                       </p>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums dark:text-slate-300">
-                      {formatReservationDate(rec.date)}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums dark:text-slate-300">
-                      {formatTimeManila(rec.clockInAt)} → {formatTimeManila(rec.clockOutAt)}
-                    </td>
-                    <td className="px-4 py-3 font-medium whitespace-nowrap text-slate-900 tabular-nums dark:text-white">
-                      {formatShiftDuration(rec.clockInAt, rec.clockOutAt)}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-                      {rec.shiftNote || '—'}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    </div>
+                    <div className="shrink-0">
                       {rec.status === 'clocked-in' ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
                           <Clock className="h-3 w-3" /> Active
@@ -199,32 +176,129 @@ export function StaffAttendanceTab({
                           <ShieldCheck className="h-3 w-3" /> Excused
                         </span>
                       )}
-                    </td>
-                    {isManagerOrAdmin && (
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <select
-                          aria-label={`Change attendance status for ${rec.staffName}`}
-                          disabled={busyRecordId === rec.id}
-                          value={rec.status}
-                          onChange={(e) =>
-                            void handleStatusChange(
-                              rec.id,
-                              e.target.value as 'clocked-in' | 'completed' | 'excused',
-                            )
-                          }
-                          className="h-7 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                        >
-                          <option value="clocked-in">Active</option>
-                          <option value="completed">Completed</option>
-                          <option value="excused">Excused</option>
-                        </select>
-                      </td>
-                    )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-2 tabular-nums dark:bg-slate-950/60">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                      {formatReservationDate(rec.date)} · {formatTimeManila(rec.clockInAt)} →{' '}
+                      {formatTimeManila(rec.clockOutAt)}
+                    </span>
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      {formatShiftDuration(rec.clockInAt, rec.clockOutAt)}
+                    </span>
+                  </div>
+
+                  {rec.shiftNote && (
+                    <p className="break-words text-slate-600 dark:text-slate-300">
+                      Note: {rec.shiftNote}
+                    </p>
+                  )}
+
+                  {isManagerOrAdmin && (
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Adjust status
+                      </span>
+                      <select
+                        aria-label={`Change attendance status for ${rec.staffName}`}
+                        disabled={busyRecordId === rec.id}
+                        value={rec.status}
+                        onChange={(e) =>
+                          void handleStatusChange(
+                            rec.id,
+                            e.target.value as 'clocked-in' | 'completed' | 'excused',
+                          )
+                        }
+                        className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        <option value="clocked-in">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="excused">Excused</option>
+                      </select>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[660px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
+                    <th className="px-4 py-3 font-medium">Staff Member</th>
+                    <th className="px-4 py-3 font-medium">Date</th>
+                    <th className="px-4 py-3 font-medium">Clock In / Out</th>
+                    <th className="px-4 py-3 font-medium">Duration</th>
+                    <th className="px-4 py-3 font-medium">Notes</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    {isManagerOrAdmin && <th className="px-4 py-3 text-right font-medium">Adjust</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {attendance.map((rec) => (
+                    <tr key={rec.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900 dark:text-white">
+                          {rec.staffName}
+                        </p>
+                        <p className="text-[11px] text-slate-500 capitalize dark:text-slate-400">
+                          @{rec.staffUsername} · {rec.staffRole}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums dark:text-slate-300">
+                        {formatReservationDate(rec.date)}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-700 tabular-nums dark:text-slate-300">
+                        {formatTimeManila(rec.clockInAt)} → {formatTimeManila(rec.clockOutAt)}
+                      </td>
+                      <td className="px-4 py-3 font-medium whitespace-nowrap text-slate-900 tabular-nums dark:text-white">
+                        {formatShiftDuration(rec.clockInAt, rec.clockOutAt)}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                        {rec.shiftNote || '—'}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {rec.status === 'clocked-in' ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                            <Clock className="h-3 w-3" /> Active
+                          </span>
+                        ) : rec.status === 'completed' ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 className="h-3 w-3" /> Completed
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                            <ShieldCheck className="h-3 w-3" /> Excused
+                          </span>
+                        )}
+                      </td>
+                      {isManagerOrAdmin && (
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <select
+                            aria-label={`Change attendance status for ${rec.staffName}`}
+                            disabled={busyRecordId === rec.id}
+                            value={rec.status}
+                            onChange={(e) =>
+                              void handleStatusChange(
+                                rec.id,
+                                e.target.value as 'clocked-in' | 'completed' | 'excused',
+                              )
+                            }
+                            className="h-7 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          >
+                            <option value="clocked-in">Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="excused">Excused</option>
+                          </select>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

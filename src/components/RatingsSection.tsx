@@ -190,7 +190,7 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
       id="ratings"
       className="scroll-mt-20 border-t border-stone-200 bg-[#faf7f2] dark:border-white/[0.06] dark:bg-[#0b0908]"
     >
-      <div className="mx-auto max-w-[1144px] px-5 py-16 sm:px-6 lg:py-20">
+      <div className="site-container py-14 sm:py-16 lg:py-20">
         <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.26em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
           <span className="inline-block h-px w-7 bg-[#8a5d10] dark:bg-[#cfa24a]" aria-hidden="true" />
           <span>04. Guest Ratings</span>
@@ -206,8 +206,8 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
           Tell us how we did. Your rating is saved and helps fellow guests choose their next favorite plate.
         </p>
 
-        <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-5 shadow-sm sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-br dark:from-[#1f150d] dark:via-[#15100b] dark:to-[#0e0a07] dark:shadow-none">
+        <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] 2xl:gap-10">
+          <div className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-sm sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-br dark:from-[#1f150d] dark:via-[#15100b] dark:to-[#0e0a07] dark:shadow-none">
             {isLoadingReviews ? (
               <div className="py-6 text-center">
                 <StarRatingDisplay value={0} size="h-8 w-8" />
@@ -271,7 +271,7 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
             )}
           </div>
 
-          <div className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-5 shadow-sm sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-none">
+          <div className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-sm sm:p-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-none">
             {submittedReview ? (
               <div className="flex h-full flex-col items-center justify-center py-4 text-center">
                 <p className="font-serif-editorial text-3xl font-bold text-stone-900 dark:text-[#fbf0d4]">
@@ -316,7 +316,7 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
                   <div
                     role="radiogroup"
                     aria-label="Your rating"
-                    className="mt-3 flex items-center justify-between rounded-xl border border-stone-200/80 bg-[#faf7f2]/80 px-3 py-2.5 sm:justify-start sm:gap-2 sm:px-4 dark:border-white/[0.08] dark:bg-black/35"
+                    className="mt-3 flex items-center justify-between rounded-xl border border-stone-200/80 bg-[#faf7f2]/80 px-2 py-2 min-[390px]:px-3 sm:justify-start sm:gap-2 sm:px-4 dark:border-white/[0.08] dark:bg-black/35"
                     onMouseLeave={() => setHoverRating(0)}
                   >
                     {[1, 2, 3, 4, 5].map((stars) => (
@@ -331,10 +331,10 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
                           setErrorMsg('');
                         }}
                         onMouseEnter={() => setHoverRating(stars)}
-                        className="btn-interactive cursor-pointer rounded-lg p-1.5 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#9a6b16]/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] active:scale-90 dark:hover:bg-[#cfa24a]/12 dark:focus-visible:outline-[#cfa24a]"
+                        className="btn-interactive cursor-pointer rounded-lg p-1 min-[360px]:p-1.5 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#9a6b16]/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9a6b16] active:scale-90 dark:hover:bg-[#cfa24a]/12 dark:focus-visible:outline-[#cfa24a]"
                       >
                         <StarIcon
-                          className={`h-8 w-8 transition-colors sm:h-9 sm:w-9 ${
+                          className={`h-7 w-7 min-[360px]:h-8 min-[360px]:w-8 transition-colors sm:h-9 sm:w-9 ${
                             stars <= activeStarPreview
                               ? 'text-[#c9922a] drop-shadow-[0_0_8px_rgba(201,146,42,0.35)] dark:text-[#e2bd72] dark:drop-shadow-[0_0_8px_rgba(226,189,114,0.35)]'
                               : 'text-stone-300 dark:text-white/15'
@@ -356,7 +356,7 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
                         setName(e.target.value);
                         if (errorMsg) setErrorMsg('');
                       }}
-                      placeholder="Juan Dela Cruz"
+                      placeholder="Enter your name"
                       maxLength={60}
                       className={inputClass}
                     />
@@ -432,11 +432,11 @@ export const RatingsSection = memo(function RatingsSection({refreshTrigger = 0}:
         </div>
 
         {totalCount > 0 && (
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {reviews.map((review, index) => (
               <figure
                 key={review.id ?? `${review.name}-${index}`}
-                className="review-card-block rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1a120c] dark:to-[#100c08] dark:shadow-none"
+                className="review-card-block min-w-0 rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-gradient-to-br dark:from-[#1a120c] dark:to-[#100c08] dark:shadow-none"
               >
                 <StarRatingDisplay value={review.rating} size="h-4 w-4" />
                 {review.comment && (

@@ -52,9 +52,9 @@ export const CravingFinder = memo(function CravingFinder({
   return (
     <section
       id="find-your-plate"
-      className="mx-auto max-w-[1144px] scroll-mt-20 px-5 pt-20 pb-10 sm:px-6"
+      className="site-container scroll-mt-20 pt-14 pb-8 sm:pt-20 sm:pb-10"
     >
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12 2xl:gap-16">
         <div className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.26em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
             <span className="inline-block h-px w-7 bg-[#8a5d10] dark:bg-[#cfa24a]" aria-hidden="true" />
@@ -65,7 +65,7 @@ export const CravingFinder = memo(function CravingFinder({
             A little help choosing
           </p>
 
-          <h2 className="mt-2 inline-block pb-1 bg-gradient-to-r from-[#2b1d0e] via-[#7c530e] to-[#9a6b16] bg-clip-text font-serif-editorial text-[clamp(2.2rem,4.4vw,3.35rem)] leading-[1.08] font-bold text-balance text-transparent dark:from-[#f8edd2] dark:via-[#e8c77c] dark:to-[#cfa24a]">
+          <h2 className="mt-2 inline-block pb-1 bg-gradient-to-r from-[#2b1d0e] via-[#7c530e] to-[#9a6b16] bg-clip-text font-serif-editorial text-[clamp(2.1rem,4.4vw,3.35rem)] leading-[1.08] font-bold text-balance text-transparent dark:from-[#f8edd2] dark:via-[#e8c77c] dark:to-[#cfa24a]">
             What are you craving?
           </h2>
 
@@ -76,12 +76,12 @@ export const CravingFinder = memo(function CravingFinder({
           </p>
         </div>
 
-        <div className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-6 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-8 lg:col-span-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+        <div className="min-w-0 rounded-2xl border border-[#9a6b16]/25 bg-white p-4 shadow-[0_18px_48px_rgba(43,29,14,0.08)] min-[390px]:p-5 sm:p-8 lg:col-span-7 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
           <div className="mb-6">
             <h3 className="font-serif-editorial text-2xl font-bold tracking-tight text-stone-900 sm:text-[1.75rem] dark:text-[#f8edd2]">
               Your Personal Menu Guide
             </h3>
-            <p className="mt-1 text-sm text-stone-500 dark:text-[#a1968a]">
+            <p className="mt-1 text-sm text-balance text-stone-500 dark:text-[#a1968a]">
               Tell us what you’re in the mood for, or pick a prompt below.
             </p>
             <div
@@ -106,8 +106,8 @@ export const CravingFinder = memo(function CravingFinder({
                 }
               }}
               onKeyDown={handleKeyDown}
-              placeholder="e.g. smoky pork for sharing, creamy iced coffee, or under ₱300…"
-              className="min-h-[96px] w-full resize-y rounded-xl border border-stone-300 bg-[#faf7f2] p-4 text-[15px] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:border-[#9a6b16] focus:ring-2 focus:ring-[#9a6b16]/20 focus:outline-none dark:border-[#cfa24a]/25 dark:bg-black/45 dark:text-[#efe7d8] dark:placeholder:text-[#8d826f] dark:focus:border-[#cfa24a] dark:focus:ring-[#cfa24a]/20"
+              placeholder="Search anything"
+              className="min-h-[84px] w-full resize-y rounded-xl border border-stone-300 bg-[#faf7f2] p-4 text-[15px] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:border-[#9a6b16] focus:ring-2 focus:ring-[#9a6b16]/20 focus:outline-none sm:min-h-[96px] dark:border-[#cfa24a]/25 dark:bg-black/45 dark:text-[#efe7d8] dark:placeholder:text-[#8d826f] dark:focus:border-[#cfa24a] dark:focus:ring-[#cfa24a]/20"
             />
           </div>
 
@@ -142,9 +142,9 @@ export const CravingFinder = memo(function CravingFinder({
                     type="button"
                     aria-pressed={isSelectedSample}
                     onClick={() => handleSampleClick(sample)}
-                    className={`${getSelectionButtonClass({active: isSelectedSample})} w-full justify-start px-4 py-2.5 text-left text-[13.5px]`}
+                    className={`${getSelectionButtonClass({active: isSelectedSample})} min-w-0 w-full justify-start px-3.5 py-2.5 text-left text-[13.5px]`}
                   >
-                    <span className="leading-snug">{sample}</span>
+                    <span className="min-w-0 break-words leading-snug">{sample}</span>
                   </button>
                 );
               })}
@@ -152,14 +152,14 @@ export const CravingFinder = memo(function CravingFinder({
           </div>
 
           {submittedQuery && (
-            <div className="mt-7 border-t border-stone-200 pt-6 dark:border-white/[0.08]">
+            <div className="mt-7 min-w-0 border-t border-stone-200 pt-6 dark:border-white/[0.08]">
               {matches.length === 0 ? (
                 <p className="text-sm leading-relaxed text-stone-600 dark:text-[#b5aa9c]">
                   No matches found for “{submittedQuery}”. Try naming an ingredient (e.g. shrimp,
                   beef, truffle) or a flavor (spicy, creamy, sweet).
                 </p>
               ) : (
-                <div className="grid gap-3.5">
+                <div className="grid min-w-0 grid-cols-1 gap-3.5">
                   {matches.map(({item, reasons}) => {
                     const isSelected = selectedDishId === item.id;
                     const isSoldOut = item.availabilityStatus === 'unavailable';
@@ -184,44 +184,45 @@ export const CravingFinder = memo(function CravingFinder({
                             openMatchDetail();
                           }
                         }}
-                        className={`group flex cursor-pointer items-stretch gap-3.5 rounded-xl border p-3.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] sm:gap-4 sm:p-4 ${
+                        className={`group flex min-w-0 w-full cursor-pointer flex-col gap-3 overflow-hidden rounded-xl border p-3.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfa24a] sm:p-4 ${
                           isSelected
                             ? 'border-[#9a6b16] bg-[#9a6b16]/12 dark:border-[#cfa24a] dark:bg-[#cfa24a]/20'
                             : 'border-stone-200 bg-[#faf7f2] hover:border-[#9a6b16]/60 hover:bg-[#9a6b16]/6 dark:border-[#cfa24a]/25 dark:bg-[#cfa24a]/[0.05] dark:hover:border-[#cfa24a]/70 dark:hover:bg-[#cfa24a]/10'
                         } ${isSoldOut ? 'opacity-80' : ''}`}
                       >
-                        {item.image && (
-                          <div
-                            className={`relative ${
-                              isFourFiveDishCategory(item.category) ? 'aspect-[4/5]' : 'aspect-[3/4]'
-                            } w-[84px] shrink-0 self-start overflow-hidden rounded-[10px] border border-[#9a6b16]/25 bg-[#faf7f2] sm:w-[94px] dark:border-[#cfa24a]/35 dark:bg-[#0b0908]`}
-                          >
-                            <DishPosterImage
-                              src={item.image}
-                              alt={
-                                item.category === 'Frappe'
-                                  ? `${item.name} Frappe`
-                                  : item.category === 'Smoothies'
-                                    ? `${item.name} Smoothie`
-                                    : item.category === 'Tea' && !item.name.endsWith('Tea')
-                                      ? `${item.name} Tea`
-                                      : item.name
-                              }
-                              name={item.name}
-                              category={item.category}
-                              variant="thumb"
-                              className={`absolute inset-0 ${isSoldOut ? 'opacity-55 grayscale-[40%]' : ''}`}
-                            />
-                          </div>
-                        )}
-                        <div className="flex min-w-0 flex-1 flex-col justify-between">
-                          <div>
-                            <div className="flex items-baseline justify-between gap-2.5 sm:gap-3">
-                              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
+                        <div className="flex min-w-0 items-start gap-3 min-[390px]:gap-3.5 sm:gap-4">
+                          {item.image && (
+                            <div
+                              className={`relative ${
+                                isFourFiveDishCategory(item.category) ? 'aspect-[4/5]' : 'aspect-[3/4]'
+                              } w-[68px] shrink-0 overflow-hidden rounded-[10px] border border-[#9a6b16]/25 bg-[#faf7f2] min-[390px]:w-[78px] sm:w-[90px] dark:border-[#cfa24a]/35 dark:bg-[#0b0908]`}
+                            >
+                              <DishPosterImage
+                                src={item.image}
+                                alt={
+                                  item.category === 'Frappe'
+                                    ? `${item.name} Frappe`
+                                    : item.category === 'Smoothies'
+                                      ? `${item.name} Smoothie`
+                                      : item.category === 'Tea' && !item.name.endsWith('Tea')
+                                        ? `${item.name} Tea`
+                                        : item.name
+                                }
+                                name={item.name}
+                                category={item.category}
+                                variant="thumb"
+                                className={`absolute inset-0 ${isSoldOut ? 'opacity-55 grayscale-[40%]' : ''}`}
+                              />
+                            </div>
+                          )}
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-2.5 gap-y-0.5">
+                              <span className="min-w-0 text-[10.5px] font-semibold tracking-[0.16em] text-[#8a5d10] uppercase sm:text-[11px] sm:tracking-[0.18em] dark:text-[#cfa24a]">
                                 {item.category}
                               </span>
                               <div className="shrink-0 text-right tabular-nums">
-                                <span className="block whitespace-nowrap font-serif-editorial text-[16.5px] font-bold text-[#7c530e] sm:text-lg dark:text-[#e2bd72]">
+                                <span className="block whitespace-nowrap font-serif-editorial text-[16px] font-bold text-[#7c530e] sm:text-lg dark:text-[#e2bd72]">
                                   {item.priceDisplay}
                                 </span>
                                 {item.basePriceDisplay && (
@@ -232,7 +233,7 @@ export const CravingFinder = memo(function CravingFinder({
                               </div>
                             </div>
 
-                            <h4 className="mt-1 font-serif-editorial text-[18px] font-bold leading-snug text-stone-900 transition-colors group-hover:text-[#7c530e] sm:text-xl dark:text-[#f6ecd6] dark:group-hover:text-[#e2bd72]">
+                            <h4 className="mt-1 break-words font-serif-editorial text-[17.5px] leading-snug font-bold text-stone-900 transition-colors group-hover:text-[#7c530e] min-[390px]:text-[18.5px] sm:text-xl dark:text-[#f6ecd6] dark:group-hover:text-[#e2bd72]">
                               {item.name}
                               {isSoldOut && (
                                 <span className="ml-2 inline-block align-[1px] rounded bg-rose-500/15 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-[0.1em] text-rose-700 uppercase dark:text-rose-300">
@@ -252,60 +253,60 @@ export const CravingFinder = memo(function CravingFinder({
                             </h4>
 
                             {item.description && (
-                              <p className="mt-1 font-serif-editorial text-[15.5px] leading-snug text-stone-600 italic sm:text-[16.5px] dark:text-[#c7baa3]">
+                              <p className="mt-1 break-words font-serif-editorial text-[15px] leading-snug text-stone-600 italic min-[390px]:text-[15.5px] sm:text-[16.5px] dark:text-[#c7baa3]">
                                 {item.description}
                               </p>
                             )}
                             {item.staffNote && (
-                              <p className="mt-1 text-xs font-medium text-[#8a5d10] dark:text-[#e2bd72]">
+                              <p className="mt-1 break-words text-xs font-medium text-[#8a5d10] dark:text-[#e2bd72]">
                                 {item.staffNote}
                               </p>
                             )}
                           </div>
+                        </div>
 
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
-                            {reasons.length > 0 && (
-                              <span className="text-xs font-medium text-stone-500 dark:text-[#a1968a]">
-                                {reasons.join(' · ')}
-                              </span>
-                            )}
-                            <div className="ml-auto flex flex-wrap items-center gap-2">
-                              {onAddDish && (
-                                <Button
-                                  variant={
-                                    isSoldOut
-                                      ? 'outline'
-                                      : trayCountByDishId[item.id]
-                                        ? 'primary'
-                                        : 'secondary'
-                                  }
-                                  size="xs"
-                                  disabled={isSoldOut}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (!isSoldOut) openMatchDetail();
-                                  }}
-                                  leftIcon={!isSoldOut ? <Plus className="h-3 w-3" aria-hidden="true" /> : undefined}
-                                >
-                                  {isSoldOut
-                                    ? 'Sold out'
-                                    : trayCountByDishId[item.id]
-                                      ? `In tray (${trayCountByDishId[item.id]})`
-                                      : 'Add to tray'}
-                                </Button>
-                              )}
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-stone-200/70 pt-2.5 dark:border-white/[0.07]">
+                          {reasons.length > 0 && (
+                            <span className="min-w-0 text-xs font-medium text-stone-500 dark:text-[#a1968a]">
+                              {reasons.join(' · ')}
+                            </span>
+                          )}
+                          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                            {onAddDish && (
                               <Button
-                                variant="outline"
+                                variant={
+                                  isSoldOut
+                                    ? 'outline'
+                                    : trayCountByDishId[item.id]
+                                      ? 'primary'
+                                      : 'secondary'
+                                }
                                 size="xs"
+                                disabled={isSoldOut}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  onJumpToDish(item);
+                                  if (!isSoldOut) openMatchDetail();
                                 }}
-                                rightIcon={<ArrowRight className="h-3 w-3" aria-hidden="true" />}
+                                leftIcon={!isSoldOut ? <Plus className="h-3 w-3" aria-hidden="true" /> : undefined}
                               >
-                                View in menu
+                                {isSoldOut
+                                  ? 'Sold out'
+                                  : trayCountByDishId[item.id]
+                                    ? `In tray (${trayCountByDishId[item.id]})`
+                                    : 'Add to tray'}
                               </Button>
-                            </div>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="xs"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onJumpToDish(item);
+                              }}
+                              rightIcon={<ArrowRight className="h-3 w-3" aria-hidden="true" />}
+                            >
+                              View in menu
+                            </Button>
                           </div>
                         </div>
                       </div>

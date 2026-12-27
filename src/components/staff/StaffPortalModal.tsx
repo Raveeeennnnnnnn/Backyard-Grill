@@ -1258,7 +1258,7 @@ export function StaffPortalModal({
       >
         {token && !showTransitionSplash && (
           <>
-            <aside className="hidden w-[252px] shrink-0 flex-col justify-between overflow-y-auto border-r border-slate-200 bg-white p-4 md:flex dark:border-slate-800 dark:bg-slate-900">
+            <aside className="hidden w-[224px] shrink-0 flex-col justify-between overflow-y-auto border-r border-slate-200 bg-white p-4 md:flex lg:w-[252px] dark:border-slate-800 dark:bg-slate-900">
               <div>
                 <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4 dark:border-slate-800">
                   <img
@@ -1299,6 +1299,9 @@ export function StaffPortalModal({
 
             {mobileNavOpen && (
               <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Staff navigation"
                 className="fixed inset-0 z-50 flex bg-black/50 md:hidden"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setMobileNavOpen(false);
@@ -1347,7 +1350,7 @@ export function StaffPortalModal({
           <header
             className={`${
               isPageMode ? 'sticky top-0' : 'relative'
-            } z-20 flex shrink-0 items-center justify-between gap-2 border-b px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 ${
+            } z-20 flex shrink-0 items-center justify-between gap-2 border-b px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 min-[390px]:px-4 sm:px-6 ${
               !token
                 ? 'border-stone-200 bg-[#faf7f2]/[0.98] dark:border-white/[0.08] dark:bg-[#0b0908]/[0.98]'
                 : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
@@ -1369,11 +1372,11 @@ export function StaffPortalModal({
                   )}
 
                   <div className="flex min-w-0 items-center gap-1.5 text-xs">
-                    <span className="shrink-0 font-medium whitespace-nowrap text-slate-500 dark:text-slate-400">
+                    <span className="hidden shrink-0 font-medium whitespace-nowrap text-slate-500 sm:inline dark:text-slate-400">
                       Staff Portal
                     </span>
                     <ChevronRight
-                      className="h-3.5 w-3.5 shrink-0 text-slate-400"
+                      className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 sm:block"
                       aria-hidden="true"
                     />
                     <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
@@ -1455,6 +1458,8 @@ export function StaffPortalModal({
                 <button
                   type="button"
                   onClick={() => setConfirmSignOutOpen(true)}
+                  aria-label="Sign out"
+                  title="Sign out"
                   className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1696,7 +1701,7 @@ export function StaffPortalModal({
                 </p>
               </div>
             ) : (
-              <div className="mx-auto max-w-6xl space-y-4">
+              <div className="mx-auto max-w-6xl space-y-4 2xl:max-w-7xl">
                 {overviewError && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/30 dark:text-rose-300">
                     <span>{overviewError}</span>
@@ -1889,7 +1894,7 @@ export function StaffPortalModal({
               if (e.target === e.currentTarget) setConfirmSignOutOpen(false);
             }}
           >
-            <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
               <h4
                 id="signout-dialog-title"
                 className="text-base font-bold text-slate-900 dark:text-slate-100"

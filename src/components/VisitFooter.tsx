@@ -42,7 +42,7 @@ export const VisitFooter = memo(function VisitFooter() {
     <>
       <section
         id="visit"
-        className="mx-auto max-w-[1144px] scroll-mt-20 px-5 pt-20 pb-12 sm:px-6"
+        className="site-container scroll-mt-20 pt-14 pb-10 sm:pt-20 sm:pb-12"
       >
         <div className="mb-10">
           <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.26em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
@@ -58,9 +58,9 @@ export const VisitFooter = memo(function VisitFooter() {
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="flex flex-col justify-between rounded-2xl border border-[#9a6b16]/25 bg-white p-6 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-8 lg:col-span-5 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#9a6b16]/25 bg-white p-4 min-[390px]:p-5 shadow-[0_18px_48px_rgba(43,29,14,0.08)] sm:p-8 lg:col-span-5 dark:border-[#cfa24a]/30 dark:bg-gradient-to-b dark:from-[#17120e] dark:to-[#0f0c09] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
             <div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold tracking-[0.24em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
                   Lucban, Quezon
                 </span>
@@ -234,8 +234,8 @@ export const VisitFooter = memo(function VisitFooter() {
         </div>
       </section>
 
-      <footer className="mt-10 border-t border-stone-200 px-5 pt-10 pb-12 sm:px-6 dark:border-white/[0.08]">
-        <div className="mx-auto max-w-[1144px]">
+      <footer className="mt-10 border-t border-stone-200 pt-10 pb-12 dark:border-white/[0.08]">
+        <div className="site-container">
           <div className="text-center">
             <img
               src="/images/logo.png"
@@ -246,7 +246,7 @@ export const VisitFooter = memo(function VisitFooter() {
               className="mx-auto h-20 w-auto object-contain drop-shadow-[0_1px_2px_rgba(26,18,9,0.28)] dark:drop-shadow-none"
             />
 
-            <div className="mt-3 flex items-center justify-center gap-3.5 text-xs font-medium tracking-[0.45em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
+            <div className="mt-3 flex items-center justify-center gap-3 text-xs font-medium tracking-[0.28em] text-[#8a5d10] uppercase min-[375px]:gap-3.5 min-[375px]:tracking-[0.45em] dark:text-[#cfa24a]">
               <span className="h-px w-7 bg-[#8a5d10]/70 dark:bg-[#cfa24a]/70" aria-hidden="true" />
               <span>ESTD 2016</span>
               <span className="h-px w-7 bg-[#8a5d10]/70 dark:bg-[#cfa24a]/70" aria-hidden="true" />

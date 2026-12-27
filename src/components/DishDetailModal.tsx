@@ -310,7 +310,7 @@ export function DishDetailModal({
     return (
       <div className="flex w-1/3 shrink-0 items-center justify-center px-1">
         <div
-          className={`relative w-full max-w-[330px] sm:max-w-[375px] ${aspectClass} overflow-hidden rounded-xl border border-[#9a6b16]/25 bg-[#faf7f2] dark:border-[#cfa24a]/30 dark:bg-[#120e0b]`}
+          className={`relative w-full max-w-[min(240px,36dvh)] min-[390px]:max-w-[min(290px,42dvh)] md:max-w-[360px] ${aspectClass} overflow-hidden rounded-xl border border-[#9a6b16]/25 bg-[#faf7f2] dark:border-[#cfa24a]/30 dark:bg-[#120e0b]`}
         >
           <DishPosterImage
             src={slideDish.image}
@@ -342,10 +342,10 @@ export function DishDetailModal({
           initial={{opacity: 0, y: 18, scale: 0.985}}
           animate={{opacity: 1, y: 0, scale: 1}}
           transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-          className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-[#9a6b16]/35 bg-white text-stone-900 shadow-2xl sm:rounded-2xl dark:border-[#cfa24a]/35 dark:bg-gradient-to-b dark:from-[#191410] dark:to-[#0f0c09] dark:text-[#efe7d8]"
+          className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-[#9a6b16]/35 bg-white text-stone-900 shadow-2xl sm:rounded-2xl 2xl:max-w-5xl dark:border-[#cfa24a]/35 dark:bg-gradient-to-b dark:from-[#191410] dark:to-[#0f0c09] dark:text-[#efe7d8]"
         >
           {/* Header bar */}
-          <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-5 py-3.5 dark:border-white/[0.08]">
+          <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3 min-[390px]:px-5 sm:py-3.5 dark:border-white/[0.08]">
             <div className="flex min-w-0 items-center gap-2 text-xs text-stone-600 dark:text-[#b7ab98]">
               <span className="truncate font-semibold tracking-[0.18em] text-[#8a5d10] uppercase dark:text-[#cfa24a]">
                 {dish.category}
@@ -383,14 +383,14 @@ export function DishDetailModal({
 
           {/* Main split content */}
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Left: Smooth 3-Panel Swipeable Photo Showcase */}
               <div
                 onPointerDown={handlePhotoPointerDown}
                 onPointerMove={handlePhotoPointerMove}
                 onPointerUp={finishPhotoSwipe}
                 onPointerCancel={finishPhotoSwipe}
-                className={`relative flex flex-col items-center justify-center overflow-hidden overscroll-x-contain border-b border-stone-200 bg-[#f6f1e7] p-4 touch-pan-y select-none sm:p-6 lg:col-span-6 lg:border-r lg:border-b-0 dark:border-white/[0.08] dark:bg-[#0b0908] ${
+                className={`relative flex flex-col items-center justify-center overflow-hidden overscroll-x-contain border-b border-stone-200 bg-[#f6f1e7] p-4 touch-pan-y select-none sm:p-5 md:col-span-6 md:border-r md:border-b-0 md:p-6 dark:border-white/[0.08] dark:bg-[#0b0908] ${
                   hasMultipleSiblings ? 'cursor-grab active:cursor-grabbing' : ''
                 }`}
               >
@@ -442,7 +442,7 @@ export function DishDetailModal({
                   ) : (
                     <div className="flex w-full items-center justify-center">
                       <div
-                        className={`relative w-full max-w-[330px] sm:max-w-[375px] ${
+                        className={`relative w-full max-w-[min(240px,36dvh)] min-[390px]:max-w-[min(290px,42dvh)] md:max-w-[360px] ${
                           isFourFiveDishCategory(dish.category) ? 'aspect-[4/5]' : 'aspect-[3/4]'
                         } overflow-hidden rounded-xl border border-[#9a6b16]/25 bg-[#faf7f2] dark:border-[#cfa24a]/30 dark:bg-[#120e0b]`}
                       >
@@ -469,7 +469,7 @@ export function DishDetailModal({
               </div>
 
               {/* Right: Contiguous Dish Details & Ordering Module */}
-              <div className="flex flex-col justify-between p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 lg:col-span-6">
+              <div className="flex flex-col justify-between p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] min-[390px]:p-5 sm:p-6 md:col-span-6">
                 <motion.div
                   key={`details-${dish.id}`}
                   initial={{opacity: 0.45}}
@@ -547,7 +547,7 @@ export function DishDetailModal({
                       <div
                         role="radiogroup"
                         aria-label="Serving and portion choices"
-                        className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+                        className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-2.5 md:grid-cols-2 lg:grid-cols-3"
                       >
                         {dish.options.map((opt) => {
                           const active = opt.label === activeOption?.label;
